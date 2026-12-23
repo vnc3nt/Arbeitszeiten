@@ -79,9 +79,9 @@
 
     <div class="task-blocks" id="task-blocks" role="group" aria-label="{{ t('task.day_blocks') }}"></div>
 
+    <div class="task-panel">
     <p class="task-empty" id="task-empty" hidden></p>
-
-    <div class="task-card" id="task-card" hidden>
+    <div class="task-card is-empty" id="task-card">
       <div class="task-title-row">
         <input type="text" id="task-title" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="{{ t('task.title_label') }}">
         <button type="button" class="task-delete" id="task-delete" aria-label="{{ t('task.delete') }}">
@@ -98,6 +98,8 @@
         <input type="time" class="task-duration" id="task-duration-input" aria-label="{{ t('task.duration') }}" hidden>
         <button type="button" class="task-step" id="task-more" aria-label="{{ t('task.more') }}">+</button>
       </div>
+    </div>
+
     </div>
 
     <p class="task-elsewhere" id="task-elsewhere" hidden></p>
