@@ -20,9 +20,22 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("dialog").forEach(initDialog);
 });
 
+// Dialoge sitzen am Handy unten und rücken über die Bildschirmtastatur
+window.visualViewport?.addEventListener("resize", liftAboveKeyboard);
+window.visualViewport?.addEventListener("scroll", liftAboveKeyboard);
+
+function liftAboveKeyboard() {
+    const { height, offsetTop } = window.visualViewport;
+    const covered = Math.max(0, Math.round(window.innerHeight - height - offsetTop));
+    document.documentElement.style.setProperty("--keyboard", `${covered}px`);
+}
+
 const nativeShowModal = HTMLDialogElement.prototype.showModal;
 HTMLDialogElement.prototype.showModal = function () {
+    this.tabIndex = -1;
     nativeShowModal.call(this);
+    // Der Browser fokussiert sonst den ersten Button und hebt ihn dadurch hervor
+    if (document.activeElement?.matches("button")) this.focus();
     syncPageScrollLock();
 };
 

@@ -2,9 +2,7 @@
    Aussehen kommt ausschließlich als Variable aus design.css. */
 
 .page-home {
-  --actions-bottom: max(1.2rem, env(safe-area-inset-bottom, 0px));
   --actions-space: calc(var(--h-action) + var(--actions-bottom) + var(--space-4));
-  --content-side: 1.2rem;
 }
 
 /* Farbiger Rand links und rechts in der Farbe des Arbeitsprofils */
@@ -141,7 +139,7 @@
   position: relative;
   width: min(100%, 26rem);
   margin: 0 auto;
-  padding: 0 var(--content-side);
+  padding: 0 var(--page-side);
 }
 
 .day-row {
@@ -223,8 +221,8 @@
   display: flex;
   align-items: center;
   height: calc(var(--h-block-selected) + var(--space-2));
-  margin: var(--space-2) calc(-1 * var(--content-side)) var(--space-3);
-  padding: 0 var(--content-side);
+  margin: var(--space-2) calc(-1 * var(--page-side)) var(--space-3);
+  padding: 0 var(--page-side);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -449,8 +447,8 @@ button.task-gap::before {
 .task-elsewhere {
   position: absolute;
   top: 100%;
-  right: var(--content-side);
-  left: var(--content-side);
+  right: var(--page-side);
+  left: var(--page-side);
   padding-top: var(--space-3);
 }
 
@@ -463,7 +461,7 @@ button.task-gap::before {
   display: flex;
   gap: var(--space-3);
   width: min(100%, 26rem);
-  padding: 0 var(--content-side);
+  padding: 0 var(--page-side);
   transform: translateX(-50%);
 }
 
@@ -483,22 +481,7 @@ button.task-gap::before {
 .dialog.overview {
   display: flex;
   flex-direction: column;
-  max-width: 36rem;
   overflow: hidden;
-}
-
-.dialog-close {
-  position: absolute;
-  top: var(--pad-dialog);
-  right: var(--pad-dialog);
-}
-
-.overview .dialog-header {
-  display: grid;
-  place-content: center;
-  min-height: var(--h-control);
-  margin-bottom: var(--space-4);
-  padding: 0 calc(var(--h-control) + var(--space-2));
 }
 
 .overview-body {
@@ -628,6 +611,16 @@ button.task-gap::before {
 /* ---------- Handy: Inhalt scrollt bei Platzmangel unter dem Kopfbereich ---------- */
 
 @media (max-width: 765px) {
+  /* Als installierte App lässt iOS sonst unten einen Streifen in Höhe der Statusleiste frei */
+  html:has(.page-home) {
+    min-height: calc(100% + env(safe-area-inset-top, 0px));
+  }
+
+  .tasks,
+  .task-actions {
+    width: min(100%, 30rem);
+  }
+
   body.page-home {
     --home-header: calc(var(--header-top) + 6.6rem);
     position: fixed;

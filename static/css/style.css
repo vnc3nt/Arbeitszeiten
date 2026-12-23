@@ -6,6 +6,9 @@
 :root {
   --header-top: 1rem;
   --header-side: 1rem;
+  --actions-bottom: max(var(--page-side), env(safe-area-inset-bottom, 0px));
+  --sheet-bottom: calc(var(--actions-bottom) - var(--sheet-overhang));
+  --keyboard: 0px; /* setzt dialogs.js, solange die Bildschirmtastatur offen ist */
 }
 
 *,
@@ -355,11 +358,11 @@ dialog::backdrop {
   max-width: none;
   max-height: 80dvh;
   margin: 0 auto;
-  padding: var(--pad-dialog);
+  padding: var(--pad-card);
   overflow-y: auto;
   overscroll-behavior: contain;
   border: var(--border);
-  border-radius: var(--radius-dialog);
+  border-radius: var(--radius-card);
   background: var(--surface-overlay);
   color: var(--text);
   box-shadow: var(--shadow-overlay);
@@ -622,6 +625,16 @@ dialog::backdrop {
   font-weight: var(--weight-medium);
 }
 
+/* Umschalter enden bündig mit dem Text der Karte */
+.card-surface .segments {
+  max-width: 20rem;
+  margin: 0 var(--space-3);
+}
+
+.card-surface > :last-child > .segments {
+  margin-bottom: var(--space-3);
+}
+
 /* ---------- Dialog: Profilbild ---------- */
 
 .avatar-picker {
@@ -711,17 +724,16 @@ dialog::backdrop {
 }
 
 .profile-management-row.is-dragging {
-  border: var(--border-dashed);
-  border-color: var(--primary);
-  background: var(--primary-soft);
+  position: relative;
+  z-index: 1;
+  border: var(--border-primary);
+  background: var(--surface-overlay);
+  box-shadow: var(--shadow-raised);
 }
 
-.profile-management-row.drag-over-top {
-  box-shadow: var(--marker-before);
-}
-
-.profile-management-row.drag-over-bottom {
-  box-shadow: var(--marker-after);
+/* Solange der Finger zieht, folgt die Zeile ihm ohne Verzögerung */
+.profile-management-row.is-held {
+  transition: none;
 }
 
 .profile-management-row.is-removing {
@@ -853,9 +865,9 @@ dialog::backdrop {
 
 .auth-card {
   width: min(100%, 27.5rem);
-  padding: var(--pad-dialog);
+  padding: var(--pad-card);
   border: var(--border);
-  border-radius: var(--radius-dialog);
+  border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-raised);
 }
@@ -1002,7 +1014,7 @@ dialog::backdrop {
   width: 100%;
   padding: var(--space-6);
   border: var(--border);
-  border-radius: var(--radius-dialog);
+  border-radius: var(--radius-card);
   background: var(--surface);
 }
 
@@ -1019,7 +1031,7 @@ dialog::backdrop {
 @media (max-width: 765px) {
   :root {
     --header-top: max(1.2rem, calc(1.5rem + env(safe-area-inset-top, 0px)));
-    --header-side: max(1.2rem, env(safe-area-inset-left, 0px));
+    --header-side: max(var(--page-side), env(safe-area-inset-left, 0px));
   }
 
   body {
@@ -1044,15 +1056,25 @@ dialog::backdrop {
     padding-top: calc(var(--header-top) + 3.8rem);
   }
 
-  /* Menü als Blatt am unteren Rand */
+  /* Alle Overlays sitzen unten, in Reichweite des Daumens */
+  .dialog,
   #profile-menu {
     position: fixed;
-    top: auto;
-    right: 1rem;
-    bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-    left: 1rem;
-    width: auto;
-    max-height: 80dvh;
+    inset: auto 0 calc(var(--sheet-bottom) + var(--keyboard));
+    width: calc(min(100%, 30rem) - 2 * var(--sheet-side));
+    max-height: min(80dvh, calc(100dvh - var(--keyboard) - var(--header-top) - var(--sheet-bottom)));
+    margin: 0 auto;
+  }
+
+  /* Das Menü dunkelt die Seite genauso ab wie die Dialoge */
+  .profile:has(details[open])::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: var(--backdrop);
+    backdrop-filter: var(--blur-backdrop);
+    -webkit-backdrop-filter: var(--blur-backdrop);
   }
 
   #profile-menu.closing {
