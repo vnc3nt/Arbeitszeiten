@@ -625,6 +625,11 @@ dialog::backdrop {
   font-weight: var(--weight-medium);
 }
 
+/* Beschriftungen beginnen immer bündig mit dem Feld darunter */
+.dialog .setting-label {
+  margin-inline: 0;
+}
+
 /* Umschalter enden bündig mit dem Text der Karte */
 .card-surface .segments {
   max-width: 20rem;
@@ -769,6 +774,7 @@ dialog::backdrop {
   border: var(--border);
   border-radius: var(--radius-round);
   background: var(--row-profile-color, var(--no-color-swatch));
+  background-origin: border-box;
 }
 
 .profile-color input {
@@ -908,7 +914,7 @@ dialog::backdrop {
 
 .auth-label {
   display: block;
-  margin: 0 var(--space-5) var(--space-2);
+  margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
 }
@@ -918,7 +924,7 @@ dialog::backdrop {
 }
 
 .regexFeedback {
-  margin: var(--space-2) var(--space-5) 0;
+  margin: var(--space-2) 0 0;
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
@@ -967,7 +973,6 @@ dialog::backdrop {
 .terms-container {
   display: flex;
   gap: var(--space-3);
-  margin: 0 var(--space-4);
   font-size: var(--text-sm);
 }
 
