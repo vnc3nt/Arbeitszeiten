@@ -16,7 +16,9 @@
       Sie werden unten berechnet und nie von Hand gesetzt. Neuer Behälter:
         padding:       var(--pad-x);
         border-radius: calc(<Radius des Inhalts> + var(--pad-x) + var(--border-width));
-   5. Python (Export, Manifest, Vorlagen) liest dieselben Werte über
+   5. Eine Kante: Text, Felder und Buttons in einem Behälter beginnen alle an
+      seinem Innenabstand. Überschriften und Beschriftungen nicht extra einrücken.
+   6. Python (Export, Manifest, Vorlagen) liest dieselben Werte über
       utils/design.py, z. B. design_token('primary'). Dafür müssen die Werte
       in :root direkt als Hex-Farbe bzw. Zahl stehen.
    ========================================================================== */

@@ -487,7 +487,7 @@ button.task-gap::before {
 .overview-body {
   min-height: 0;
   overflow-y: auto;
-  border-radius: var(--radius-list);
+  border-radius: 0 0 var(--radius-list) var(--radius-list);
 }
 
 .overview-year + .overview-year {
@@ -495,7 +495,7 @@ button.task-gap::before {
 }
 
 .overview-year h4 {
-  margin: 0 var(--space-4) var(--space-3);
+  margin: 0 0 var(--space-3);
   font-size: var(--text-lg);
 }
 
