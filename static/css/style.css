@@ -7,8 +7,9 @@
   --header-top: 1rem;
   --header-side: 1rem;
   --actions-bottom: max(var(--page-side), env(safe-area-inset-bottom, 0px));
-  --sheet-bottom: calc(var(--actions-bottom) - var(--sheet-overhang));
   --keyboard: 0px; /* setzt dialogs.js, solange die Bildschirmtastatur offen ist */
+  /* Über der Tastatur genügt der seitliche Abstand */
+  --sheet-bottom: max(var(--sheet-gap), calc(var(--keyboard) + var(--sheet-side)));
 }
 
 *,
@@ -1056,9 +1057,9 @@ dialog::backdrop {
   .dialog,
   #profile-menu {
     position: fixed;
-    inset: auto 0 calc(var(--sheet-bottom) + var(--keyboard));
+    inset: auto 0 var(--sheet-bottom);
     width: calc(min(100%, 30rem) - 2 * var(--sheet-side));
-    max-height: min(80dvh, calc(100dvh - var(--keyboard) - var(--header-top) - var(--sheet-bottom)));
+    max-height: min(80dvh, calc(100dvh - var(--header-top) - var(--sheet-bottom)));
     margin: 0 auto;
   }
 
