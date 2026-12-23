@@ -1,7 +1,7 @@
 from decimal import Decimal, InvalidOperation
 import re
 from flask import jsonify, session
-from flask_restful import Resource, reqparse
+from flask_restful import Resource, inputs, reqparse
 from constants import PROFILEID
 from models import db, profiles, category, data, users
 from login import get_authenticated_api_user_id
@@ -13,7 +13,7 @@ create_parser.add_argument("color", type=str, required=False)
 
 update_parser = reqparse.RequestParser()
 update_parser.add_argument("name", type=str, required=False)
-update_parser.add_argument("visible", type=bool, required=False)
+update_parser.add_argument("visible", type=inputs.boolean, required=False)
 update_parser.add_argument("color", type=str, required=False)
 
 
@@ -73,7 +73,7 @@ class Profiles(Resource):
         except (InvalidOperation, TypeError):
             return {"message": "Ungültige Monatsstunden"}, 400
 
-        if maxhours <= 0 or maxhours > Decimal("999.99"):
+        if not maxhours.is_finite() or maxhours < Decimal("0.01") or maxhours > Decimal("999.99"):
             return {"message": "Ungültige Monatsstunden"}, 400
 
         clean_color = None
@@ -167,6 +167,8 @@ class Profiles(Resource):
 
         if profiles.query.filter_by(userid=user_id).count() <= 1:
             return {"message": "Das letzte Profil kann nicht gelöscht werden"}, 400
+        if profile.visible and profiles.query.filter_by(userid=user_id, visible=True).count() <= 1:
+            return {"message": "Mindestens ein Profil muss sichtbar bleiben"}, 400
 
         db.session.query(data).filter_by(profileid=profile.id).delete()
         db.session.query(category).filter_by(profileid=profile.id).delete()

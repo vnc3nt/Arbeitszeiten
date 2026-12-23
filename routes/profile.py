@@ -1,25 +1,25 @@
 import re
 import json
-from datetime import datetime, date
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from typing import Dict, Tuple, List, Any
 from urllib.parse import urlparse
-from flask import Blueprint, render_template, redirect, request, session, url_for, jsonify, send_file
+from flask import Blueprint, current_app, flash, get_flashed_messages, render_template, redirect, request, session, url_for, jsonify, send_file
 from sqlalchemy import func
 from werkzeug.utils import secure_filename
 from models import db, users, profiles, data, category
 from constants import USERID, PROFILEID
-from extensions import csrf
-from login import validTokenChecker
-from translations import SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, get_month_name
+from extensions import limiter
+from login import _get_valid_token, validTokenChecker
+from translations import SUPPORTED_LANGUAGES, get_month_name
 from export_utils import generate_excel_export, generate_pdf_export
 from login import change_password, change_username, delete_account
 from utils.session_helpers import (
     get_username, get_active_profile_name, get_profile_list, get_all_profile_list,
-    get_current_language, get_current_theme, SUPPORTED_THEMES,
+    get_current_language, SUPPORTED_THEMES,
 )
 from utils.profile_images import get_profile_image_url, save_profile_image, reset_profile_image
-from extensions import limiter
+from utils.formatting import local_today
 
 profile_bp = Blueprint('profile', __name__)
 
@@ -34,6 +34,12 @@ def get_safe_redirect_url(fallback_endpoint: str = "home.home") -> str:
     return url_for(fallback_endpoint)
 
 
+def _profile_page(message: str):
+    """Leitet zur Profilseite; die Meldung liegt in der Session, nicht fälschbar in der URL."""
+    flash(message)
+    return redirect(url_for("profile.profile"))
+
+
 def get_current_user():
     return db.session.query(users).filter(users.id == session.get(USERID)).first()
 
@@ -42,7 +48,7 @@ def get_current_user():
 @limiter.limit("20 per minute")
 @validTokenChecker
 def profile():
-    profile_message = request.args.get("profile_message")
+    profile_message = next(iter(get_flashed_messages()), None)
     if request.method == "POST":
         action = request.form.get("action")
         if action == "change-username":
@@ -98,14 +104,14 @@ def manage_profile():
         if isinstance(order_raw, str):
             try:
                 order_list = json.loads(order_raw)
-            except Exception:
+            except ValueError:
                 order_list = [x.strip() for x in order_raw.split(',') if x.strip()]
         elif isinstance(order_raw, list):
             order_list = order_raw
         else:
             order_list = []
 
-        if order_list:
+        if isinstance(order_list, list) and order_list:
             for idx, p_id in enumerate(order_list):
                 try:
                     p_id_int = int(p_id)
@@ -118,7 +124,7 @@ def manage_profile():
 
         if wants_json:
             return jsonify(success=True, message="Reihenfolge gespeichert")
-        return redirect(url_for('profile.profile', profile_message="Reihenfolge gespeichert"))
+        return _profile_page("Reihenfolge gespeichert")
 
     if action == 'create':
         existing_names = {p.name for p in db.session.query(profiles.name).filter_by(userid=session.get(USERID)).all()}
@@ -160,7 +166,7 @@ def manage_profile():
     if prof is None:
         if wants_json:
             return jsonify(error="Arbeitsprofil nicht gefunden"), 404
-        return redirect(url_for('profile.profile', profile_message="Arbeitsprofil nicht gefunden"))
+        return _profile_page("Arbeitsprofil nicht gefunden")
 
     if action == 'rename':
         name = (request.form.get('name') or '').strip()
@@ -192,7 +198,7 @@ def manage_profile():
             message = "Ungültiger Farbcode"
             if wants_json:
                 return jsonify(error=message), 400
-            return redirect(url_for('profile.profile', profile_message=message))
+            return _profile_page(message)
         db.session.commit()
         message = "Profilfarbe gespeichert"
         if wants_json:
@@ -226,6 +232,12 @@ def manage_profile():
             message = "Das letzte Arbeitsprofil kann nicht gelöscht werden"
             if wants_json:
                 return jsonify(error=message), 400
+        elif prof.visible and db.session.query(profiles).filter_by(
+            userid=session.get(USERID), visible=True
+        ).count() <= 1:
+            message = "Mindestens ein Arbeitsprofil muss sichtbar bleiben"
+            if wants_json:
+                return jsonify(error=message), 400
         else:
             was_active = session.get(PROFILEID) == prof.id
             db.session.query(data).filter_by(profileid=prof.id).delete()
@@ -251,10 +263,11 @@ def manage_profile():
         if wants_json:
             return jsonify(error=message), 400
 
-    return redirect(url_for('profile.profile', profile_message=message))
+    return _profile_page(message)
 
 
 @profile_bp.route('/export', methods=['POST'])
+@limiter.limit("10 per minute")
 @validTokenChecker
 def export_data():
     current_user_id = session.get(USERID)
@@ -274,11 +287,11 @@ def export_data():
     ).order_by(profiles.position).all()
 
     if not user_profiles:
-        return redirect(url_for('profile.profile', profile_message="Bitte wähle mindestens ein Profil für den Export aus."))
+        return _profile_page("Bitte wähle mindestens ein Profil für den Export aus.")
 
     profile_id_to_name = {p.id: p.name for p in user_profiles}
     profile_names = [p.name for p in user_profiles]
-    current_lang = session.get('lang', DEFAULT_LANGUAGE)
+    current_lang = get_current_language()
 
     entries_query = db.session.query(data).filter(
         data.profileid.in_([p.id for p in user_profiles]),
@@ -303,7 +316,7 @@ def export_data():
         month_totals[key] += (entry.data or Decimal('0'))
 
     if not grouped_months:
-        now_date = date.today()
+        now_date = local_today()
         grouped_months[(now_date.year, now_date.month)] = []
         month_totals[(now_date.year, now_date.month)] = Decimal('0')
 
@@ -336,7 +349,7 @@ def export_data():
             lang=current_lang,
             accent_color=profile_accent_color
         )
-        safe_name = "Arbeitszeiten" if len(profile_names) > 1 else secure_filename(profile_names[0])
+        safe_name = "Arbeitszeiten" if len(profile_names) > 1 else (secure_filename(profile_names[0]) or "Arbeitszeiten")
         filename = f"{safe_name}_{timestamp_str}.xlsx"
         return send_file(
             excel_buffer,
@@ -352,7 +365,7 @@ def export_data():
             lang=current_lang,
             accent_color=profile_accent_color
         )
-        safe_name = "Arbeitszeiten" if len(profile_names) > 1 else secure_filename(profile_names[0])
+        safe_name = "Arbeitszeiten" if len(profile_names) > 1 else (secure_filename(profile_names[0]) or "Arbeitszeiten")
         filename = f"{safe_name}_{timestamp_str}.pdf"
         return send_file(
             pdf_buffer,
@@ -362,47 +375,43 @@ def export_data():
         )
 
 
-@profile_bp.route('/set-language', methods=['POST'])
-@csrf.exempt
-def set_language():
-    lang = (request.form.get('language') or (request.get_json(silent=True) or {}).get('language') or '').strip().lower()
-    if lang in SUPPORTED_LANGUAGES:
-        session['lang'] = lang
-        user_id = session.get(USERID)
-        if user_id:
-            user = db.session.query(users).filter_by(id=user_id).first()
-            if user:
-                user.language = lang
-                db.session.commit()
-
+def _save_preference(name: str, value: str, supported, column: str):
+    """Speichert Sprache/Theme in Session, Cookie und (falls angemeldet) am Benutzer."""
     wants_json = request.headers.get("X-Requested-With") == "fetch" or request.is_json
-    if wants_json:
-        return jsonify(success=True, language=lang)
+    if value not in supported:
+        if wants_json:
+            return jsonify(error="Ungültiger Wert"), 400
+        return redirect(get_safe_redirect_url("profile.profile"))
 
-    resp = redirect(get_safe_redirect_url("profile.profile"))
-    if lang in SUPPORTED_LANGUAGES:
-        resp.set_cookie('lang', lang, max_age=365 * 24 * 3600, samesite='Lax')
+    session[name] = value
+    if _get_valid_token():
+        user = get_current_user()
+        if user:
+            setattr(user, column, value)
+            db.session.commit()
+
+    if wants_json:
+        resp = jsonify({"success": True, column: value})
+    else:
+        resp = redirect(get_safe_redirect_url("profile.profile"))
+    resp.set_cookie(
+        name, value, max_age=365 * 24 * 3600, samesite='Lax', httponly=True,
+        secure=current_app.config["SESSION_COOKIE_SECURE"],
+    )
     return resp
+
+
+def _submitted_value(name: str) -> str:
+    payload = request.get_json(silent=True)
+    value = request.form.get(name) or (payload.get(name) if isinstance(payload, dict) else None)
+    return value.strip().lower() if isinstance(value, str) else ''
+
+
+@profile_bp.route('/set-language', methods=['POST'])
+def set_language():
+    return _save_preference('lang', _submitted_value('language'), SUPPORTED_LANGUAGES, 'language')
 
 
 @profile_bp.route('/set-theme', methods=['POST'])
-@csrf.exempt
 def set_theme():
-    theme = (request.form.get('theme') or (request.get_json(silent=True) or {}).get('theme') or '').strip().lower()
-    if theme in SUPPORTED_THEMES:
-        session['theme'] = theme
-        user_id = session.get(USERID)
-        if user_id:
-            user = db.session.query(users).filter_by(id=user_id).first()
-            if user:
-                user.theme = theme
-                db.session.commit()
-
-    wants_json = request.headers.get("X-Requested-With") == "fetch" or request.is_json
-    if wants_json:
-        return jsonify(success=True, theme=theme)
-
-    resp = redirect(get_safe_redirect_url("profile.profile"))
-    if theme in SUPPORTED_THEMES:
-        resp.set_cookie('theme', theme, max_age=365 * 24 * 3600, samesite='Lax')
-    return resp
+    return _save_preference('theme', _submitted_value('theme'), SUPPORTED_THEMES, 'theme')

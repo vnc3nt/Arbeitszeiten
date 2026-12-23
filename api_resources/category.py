@@ -99,6 +99,14 @@ class Categories(Resource):
         if not category_name or len(category_name) > 30 or not HEX_COLOR_REGEX.fullmatch(category_color):
             return {"message": "Ungültige Eingabedaten"}, 400
 
+        duplicate = db.session.query(category).filter(
+            category.profileid == profile_id,
+            category.name == category_name,
+            category.id != category_id,
+        ).first()
+        if duplicate:
+            return {"message": "Kategorie existiert bereits"}, 409
+
         existing_category.name = category_name
         existing_category.color = category_color
         db.session.commit()
@@ -110,12 +118,14 @@ class Categories(Resource):
             return {"message": "Nicht autorisiert"}, 401
 
         profile_id = _get_active_owned_profile_id(user_id)
-        deleted = db.session.query(category).filter_by(
+        existing_category = db.session.query(category).filter_by(
             profileid=profile_id, userid=user_id, id=category_id
-        ).delete()
+        ).first()
+        if existing_category is None:
+            return {"message": "Kategorie nicht gefunden"}, 404
 
-        if deleted:
-            db.session.query(data).filter_by(profileid=profile_id, categoryid=category_id).delete()
-            db.session.commit()
-            return {"message": "Kategorie erfolgreich gelöscht"}, 200
-        return {"message": "Kategorie nicht gefunden"}, 404
+        # Erst die Einträge löschen: sie verweisen per Fremdschlüssel auf die Kategorie.
+        db.session.query(data).filter_by(profileid=profile_id, categoryid=category_id).delete()
+        db.session.delete(existing_category)
+        db.session.commit()
+        return {"message": "Kategorie erfolgreich gelöscht"}, 200

@@ -3,8 +3,13 @@ from datetime import timedelta
 from urllib.parse import quote
 
 from dotenv import load_dotenv
+
+# Muss vor den Projekt-Imports laufen: extensions.py liest REDIS_URL beim Import.
+load_dotenv()
+
 from flask import Flask, request, session
 from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.utils import safe_join
 
 from api import app as api_app
 from db_setup import ensure_profile_image_column, ensure_profiles
@@ -26,12 +31,13 @@ from utils.session_helpers import (
     get_current_theme,
 )
 
-load_dotenv()
-
 
 def _database_url():
     database_url = os.environ.get("DATABASE_URL")
     if database_url:
+        # SQLAlchemy 2 kennt das verbreitete Kurzschema "postgres://" nicht mehr.
+        if database_url.startswith("postgres://"):
+            database_url = "postgresql://" + database_url.removeprefix("postgres://")
         return database_url
 
     values = {
@@ -76,7 +82,9 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     MAX_CONTENT_LENGTH=2 * 1024 * 1024,
-    SEND_FILE_MAX_AGE_DEFAULT=31536000,
+    # Token gilt so lange wie die Session; sonst schlägt in einer länger als eine
+    # Stunde geöffneten App jedes Speichern fehl.
+    WTF_CSRF_TIME_LIMIT=None,
 )
 
 db.init_app(app)
@@ -89,6 +97,16 @@ def make_session_permanent():
     session.permanent = True
 
 
+@app.url_defaults
+def add_static_version(endpoint, values):
+    """Hängt die Änderungszeit an statische URLs, damit Updates trotz Cache ankommen."""
+    if endpoint != "static" or not values.get("filename"):
+        return
+    file_path = safe_join(app.static_folder, values["filename"])
+    if file_path and os.path.isfile(file_path):
+        values["v"] = int(os.path.getmtime(file_path))
+
+
 @app.after_request
 def add_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -97,10 +115,17 @@ def add_security_headers(response):
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; img-src 'self' data:; "
-        "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';"
+        "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
+        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     )
     if request.path.startswith("/static/"):
-        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        if response.status_code in (200, 206, 304) and request.args.get("v"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers["Cache-Control"] = "no-cache"
+    else:
+        # Persönliche Daten nicht in Browser- oder Proxy-Caches ablegen.
+        response.headers["Cache-Control"] = "no-store"
     return response
 
 
@@ -160,4 +185,7 @@ with app.app_context():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5001))
-    app.run(host="0.0.0.0", port=port, debug=os.environ.get("debug", False) == "True")
+    debug = os.environ.get("debug", "False") == "True"
+    # Der Werkzeug-Debugger erlaubt Codeausführung und darf nicht im Netzwerk erreichbar sein.
+    host = os.environ.get("HOST", "127.0.0.1" if debug else "0.0.0.0")
+    app.run(host=host, port=port, debug=debug)

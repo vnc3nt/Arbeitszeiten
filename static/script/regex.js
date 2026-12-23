@@ -4,6 +4,9 @@ function validateUsername() {
   const inputField = document.getElementById('username_input');
   if (!inputField) return;
 
+  // Ausstehende Prüfung verwerfen, sonst überschreibt ihr Ergebnis die aktuelle Eingabe
+  clearTimeout(usernameDebounceTimer);
+
   const usernameInput = inputField.value;
   const usernameCheck = document.getElementById('usernameCheck');
   const usernameX = document.getElementById('usernameX');
@@ -30,10 +33,10 @@ function validateUsername() {
     return;
   }
 
-  clearTimeout(usernameDebounceTimer);
   usernameDebounceTimer = setTimeout(() => {
     checkUsernameExists(usernameInput)
       .then(exists => {
+        if (inputField.value !== usernameInput) return;
         if (exists) {
           inputField.style.borderColor = 'red';
           usernameCheck.style.display = 'none';
@@ -155,6 +158,11 @@ async function checkUsernameExists(username) {
       value: username
     })
   });
+
+  // Fehler (z.B. Rate-Limit) nicht als "verfügbar" werten
+  if (!response.ok) {
+    throw new Error(`Username check failed: ${response.status}`);
+  }
 
   const data = await response.json();
   return data.exists;

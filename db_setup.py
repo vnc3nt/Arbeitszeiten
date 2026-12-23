@@ -49,8 +49,6 @@ def ensure_profiles():
     db.session.execute(
         text("ALTER TABLE arbeitszeiten.profiles DROP COLUMN IF EXISTS profile_image")
     )
-    db.session.execute(text("ALTER TABLE arbeitszeiten.data DROP CONSTRAINT IF EXISTS data_pkey"))
-
     # Synchronisiere einmalig die PostgreSQL-Sequenzen mit den höchsten vorhandenen IDs (sicher für SERIAL & IDENTITY)
     db.session.execute(text("""
         DO $$
@@ -108,8 +106,17 @@ def ensure_profiles():
         WHERE c.userid = sub.userid
           AND c.profileid IS NULL
     """))
-    db.session.execute(text("""
-        ALTER TABLE arbeitszeiten.data
-        ADD CONSTRAINT data_pkey PRIMARY KEY (userid, date, profileid)
-    """))
+    # Primärschlüssel nur umbauen, wenn er noch nicht stimmt (sonst Tabellensperre bei jedem Start)
+    pk_columns = db.session.execute(text("""
+        SELECT a.attname
+        FROM pg_constraint c
+        JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
+        WHERE c.conrelid = 'arbeitszeiten.data'::regclass AND c.contype = 'p'
+    """)).scalars().all()
+    if set(pk_columns) != {"userid", "date", "profileid"}:
+        db.session.execute(text("ALTER TABLE arbeitszeiten.data DROP CONSTRAINT IF EXISTS data_pkey"))
+        db.session.execute(text("""
+            ALTER TABLE arbeitszeiten.data
+            ADD CONSTRAINT data_pkey PRIMARY KEY (userid, date, profileid)
+        """))
     db.session.commit()

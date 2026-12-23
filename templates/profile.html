@@ -240,7 +240,8 @@
     </dialog>
 
     <!-- Dialog: Arbeitsprofile bearbeiten -->
-    <dialog id="manage-profiles-dialog" class="modern-dialog" tabindex="-1">
+    <dialog id="manage-profiles-dialog" class="modern-dialog" tabindex="-1"
+        data-delete-confirm="{{ t('dialog.profiles.delete_confirm') }}">
         <div class="dialog-header">
             <h2>{{ t('dialog.profiles.title') }}</h2>
             <p class="manage-profiles-subtitle">{{ t('dialog.profiles.desc') }}</p>
@@ -305,8 +306,7 @@
                     </button>
 
                     <button type="submit" name="profile_action" value="delete" class="icon-btn delete-btn"
-                        title="{{ t('dialog.profiles.delete') }}" aria-label="{{ t('dialog.profiles.delete') }}"
-                        onclick="return confirm('{{ t('dialog.profiles.delete_confirm') }}')">
+                        title="{{ t('dialog.profiles.delete') }}" aria-label="{{ t('dialog.profiles.delete') }}">
                         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
                             fill="none" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="3 6 5 6 21 6"></polyline>

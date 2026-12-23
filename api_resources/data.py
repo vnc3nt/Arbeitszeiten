@@ -3,7 +3,8 @@ from flask_restful import Resource
 from flask_restful.reqparse import RequestParser
 from flask import jsonify
 from sqlalchemy import func
-from models import db, users, current_date, data, category
+from models import db, users, data, category
+from utils.formatting import local_today
 from login import get_authenticated_api_user_id
 from .category import _get_active_owned_profile_id
 
@@ -72,21 +73,26 @@ class Data(Resource):
         if not category_obj:
             return {"message": "Kategorie nicht gefunden"}, 404
 
+        # Pro Profil und Tag gibt es genau einen Eintrag (Primärschlüssel), unabhängig von der Kategorie.
+        today = local_today()
         existing_data = db.session.query(data).filter_by(
-            profileid=profile_id, date=current_date(), categoryid=category_obj.id
+            userid=user_id, profileid=profile_id, date=today
         ).first()
 
         if existing_data is None:
             new_data = data(
                 userid=user_id,
                 profileid=profile_id,
-                date=current_date(),
+                date=today,
                 categoryid=category_obj.id,
                 data=value
             )
             db.session.add(new_data)
-        else:
+        elif existing_data.categoryid == category_obj.id or existing_data.data is None:
+            existing_data.categoryid = category_obj.id
             existing_data.data = value
+        else:
+            return {"message": "Für heute existiert bereits ein Eintrag in einer anderen Kategorie"}, 409
 
         db.session.commit()
         return {}, 200

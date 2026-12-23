@@ -11,6 +11,7 @@ from translations import get_month_name
 
 # OpenPyXL
 import openpyxl
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
 
@@ -25,8 +26,11 @@ from reportlab.pdfgen import canvas
 
 
 def sanitize_excel_cell(value: str) -> str:
-    if isinstance(value, str) and value.startswith(("=", "+", "-", "@")):
-        return f"'{value}"
+    if isinstance(value, str):
+        # Steuerzeichen lassen openpyxl sonst mit IllegalCharacterError abbrechen
+        value = ILLEGAL_CHARACTERS_RE.sub("", value)
+        if value.startswith(("=", "+", "-", "@", "\t", "\r")):
+            return f"'{value}"
     return value
 
 

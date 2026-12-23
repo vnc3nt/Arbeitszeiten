@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from utils.formatting import local_today
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import relationship
@@ -7,9 +7,6 @@ from time import time
 EXPIRE_TIME = 3600*24*7 #eine woche hält das token
 
 db = SQLAlchemy()
-def current_date():
-    time = datetime.now(timezone.utc)
-    return datetime(day=time.day, month=time.month, year=time.year)
 def update_expire_time():
     return int(time()) + EXPIRE_TIME #in seconds
 
@@ -40,7 +37,7 @@ class profiles(db.Model):
 class data(db.Model):
     __table_args__ = {'schema': 'arbeitszeiten'}
     userid=db.Column(db.BIGINT, ForeignKey("arbeitszeiten.users.id"), nullable=False, primary_key=True)
-    date=db.Column(db.DATE, nullable=False, primary_key=True, default=current_date)
+    date=db.Column(db.DATE, nullable=False, primary_key=True, default=local_today)
     categoryid=db.Column(db.BIGINT,ForeignKey("arbeitszeiten.category.id"), nullable=True, primary_key=False)
     profileid=db.Column(db.BIGINT, ForeignKey("arbeitszeiten.profiles.id"), nullable=False, primary_key=True)
     data=db.Column(db.Numeric(5,2), nullable=True)

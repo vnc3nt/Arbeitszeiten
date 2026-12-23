@@ -329,6 +329,7 @@ function updateNumericCard(cardId, delta, selector) {
 }
 
 function startHomeMutation() {
+    overviewCache.clear();
     latestHomeMutationId += 1;
     return latestHomeMutationId;
 }
@@ -357,7 +358,8 @@ function applyOptimisticHomeAction(form) {
     if (action === 'add_30' || action === 'sub_30') {
         const currentTime = parseClockToDecimal(document.getElementById('edit-time-display')?.textContent);
         const requestedDelta = action === 'add_30' ? 0.5 : -0.5;
-        const nextTime = Math.max(0, currentTime + requestedDelta);
+        // Gleiche Grenzen wie auf dem Server: 0 bis 24 Stunden
+        const nextTime = Math.min(Math.max(0, currentTime + requestedDelta), Math.max(currentTime, 24));
         const appliedDelta = nextTime - currentTime;
 
         updateNumericCard('month-card', appliedDelta, '.card-value');
@@ -395,6 +397,11 @@ async function fetchHomeState({ method = 'GET', dateValue = null, formData = nul
         }
 
         const response = await fetch(method === 'POST' ? window.location.pathname : url.toString(), requestOptions);
+
+        if (response.status === 401) {
+            // Sitzung abgelaufen
+            window.location.href = '/login';
+        }
 
         if (!response.ok) {
             const errorText = await response.text();
@@ -573,7 +580,8 @@ function applyHomeState(state, snapshot = null) {
     }
 
     if (state.data_changed) {
-        overviewCache.delete(state.selected_date || getSelectedDateValue());
+        // Die Übersicht enthält alle Monate, also sind alle zwischengespeicherten Stände veraltet
+        overviewCache.clear();
     }
 
     if (state.overview_data) {
@@ -603,11 +611,19 @@ function selectDate(dateValue) {
 
 async function updateSelectedDate(dateValue) {
     localStorage.setItem('selectedDate', dateValue);
+    const mutationId = startHomeMutation();
 
     try {
         const state = await fetchHomeState({ method: 'GET', dateValue, includeOverview: false });
+        // Bei schnellem Wechsel darf eine ältere Antwort die neuere nicht überschreiben
+        if (!isLatestHomeMutation(mutationId)) {
+            return;
+        }
         applyHomeState(state);
     } catch (error) {
+        if (!isLatestHomeMutation(mutationId)) {
+            return;
+        }
         showActionError('Datum konnte nicht aktualisiert werden. Bitte erneut versuchen.');
         console.error('Could not update selected date without reload:', error);
         const currentUrl = new URL(window.location.href);
@@ -656,7 +672,8 @@ document.addEventListener('DOMContentLoaded', function() {
         selectedDate = datePicker.value;
     } else {
         // Fallback to today if no value is set
-        const today = new Date().toISOString().split('T')[0];
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         datePicker.value = today;
         selectedDate = today;
     }
@@ -689,12 +706,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     closeMaxHoursModal();
                 }
             } catch (error) {
+                showActionError('Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.');
                 if (!isLatestHomeMutation(mutationId)) {
                     return;
                 }
 
                 restoreHomeSnapshot(snapshot);
-                showActionError('Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.');
                 console.error('Home action failed without reload:', error);
             }
         });
@@ -876,20 +893,20 @@ function updateTime(timeValue) {
         formData
     })
         .then((state) => {
+            closeTimeInput();
             if (!isLatestHomeMutation(mutationId)) {
                 return;
             }
 
             applyHomeState(state, snapshot);
-            closeTimeInput();
         })
         .catch((error) => {
+            showActionError('Zeit konnte nicht gespeichert werden. Bitte erneut versuchen.');
             if (!isLatestHomeMutation(mutationId)) {
                 return;
             }
 
             restoreHomeSnapshot(snapshot);
-            showActionError('Zeit konnte nicht gespeichert werden. Bitte erneut versuchen.');
             console.error('Time update failed without reload:', error);
         });
 }

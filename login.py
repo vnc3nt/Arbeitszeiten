@@ -3,7 +3,7 @@ import hashlib
 from typing import Optional
 from functools import wraps
 from time import time
-from flask import session, redirect, request
+from flask import jsonify, session, redirect, request
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import category, db, data, users, profiles, token, update_expire_time
 from constants import USERID, TOKEN, PROFILEID, USERNAME_REGEX
@@ -135,16 +135,19 @@ def change_password(cur_pw, new_pw, new_pw_confirm):
     return None
 
 
-def checkRegistration(username: str, password_1: str, password_2: str) -> bool:
-    user = db.session.query(users).filter(users.username == username).first()
-    if (
-        user is None
-        and password_1 == password_2
-        and len(password_1) >= 10
-        and password_1.lower() not in COMMON_PASSWORDS
-    ):
-        return True
-    return False
+def registration_error(username: str, password_1: str, password_2: str) -> Optional[str]:
+    """Liefert den Übersetzungsschlüssel des ersten Fehlers oder None, wenn alles gültig ist."""
+    if not check_username(username):
+        return "auth.username_invalid"
+    if password_1 != password_2:
+        return "auth.password_mismatch"
+    if len(password_1) < 10:
+        return "auth.password_min_length"
+    if password_1.lower() in COMMON_PASSWORDS:
+        return "auth.error.password_common"
+    if db.session.query(users).filter(users.username == username).first():
+        return "auth.error.username_exists"
+    return None
 
 
 def _get_valid_token():
@@ -187,6 +190,8 @@ def validTokenChecker(func):
             session.modified = True
             return func(*args, **kwargs)
         session.clear()
+        if request.headers.get("X-Requested-With") == "fetch":
+            return jsonify(error="Sitzung abgelaufen. Bitte neu anmelden."), 401
         return redirect("/login")
     return wrapper
 

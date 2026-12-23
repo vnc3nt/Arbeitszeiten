@@ -1,9 +1,10 @@
 import secrets
 from flask import Blueprint, render_template, redirect, request, session, url_for
+from sqlalchemy.exc import IntegrityError
 from models import db, users, profiles, token
 from constants import USERID, TOKEN, PROFILEID
 from extensions import limiter
-from login import loginChecker, checkuser, checkRegistration, check_username, hash_pw, hash_token, logoutUser, _get_valid_token
+from login import loginChecker, checkuser, registration_error, hash_pw, hash_token, logoutUser, _get_valid_token
 from time import time
 
 auth_bp = Blueprint('auth', __name__)
@@ -68,23 +69,26 @@ def register():
         if not terms_checkbox:
             return render_template('register.html', error="auth.error.terms_required")
 
-        if username_input and password_1 and password_2 and checkRegistration(username_input, password_1, password_2) and check_username(username_input):
-            try:
-                newUser = users(username=username_input, password=hash_pw(password_1))
-                db.session.add(newUser)
-                db.session.flush()
+        error = registration_error(username_input, password_1 or "", password_2 or "")
+        if error:
+            return render_template('register.html', error=error)
 
-                db.session.add(profiles(
-                    userid=newUser.id,
-                    name="Standardprofil",
-                    maxhours=0,
-                    visible=True,
-                ))
-                db.session.commit()
-                return redirect("/login")
-            except Exception:
-                db.session.rollback()
-                return render_template('register.html', error="auth.error.username_exists")
+        try:
+            newUser = users(username=username_input, password=hash_pw(password_1))
+            db.session.add(newUser)
+            db.session.flush()
+
+            db.session.add(profiles(
+                userid=newUser.id,
+                name="Standardprofil",
+                maxhours=0,
+                visible=True,
+            ))
+            db.session.commit()
+            return redirect("/login")
+        except IntegrityError:
+            db.session.rollback()
+            return render_template('register.html', error="auth.error.username_exists")
     return render_template('register.html')
 
 

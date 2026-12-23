@@ -28,7 +28,6 @@
         <link rel="icon" href="{{ url_for('static', filename='img/appicons/512x512.png')}}">
         <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/appicons/512x512.png')}}">
         <link rel="manifest" href="{{ url_for('static', filename='manifest/1.json')}}" >
-        <link rel="apple-touch-startup-image" href="../img/splashscreen/loadingscreen.png">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" >
         <link rel="stylesheet" href="{{ url_for('static', filename='css/desktop.css') }}" media="(min-width: 766px)" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}" media="(max-width: 765px)" />
@@ -48,14 +47,8 @@
             </script>
         {% endif %}
         {% endblock title %}
-        <script>
-            function getUserId() {
-                return document.getElementById("user_id").value;
-            }
-        </script>
     </head>
     <body class="{% block body_class %}{% endblock %}">
-        <input type="hidden" id="user_id" value="{{ user_id }}" />
         <div id="content">
             <main id="home-content" class="{% block main_class %}{% endblock %}">
                 {% block content required %}

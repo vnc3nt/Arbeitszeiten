@@ -8,7 +8,8 @@ from models import db, users
 PROFILE_IMAGE_DEFAULT = "img/icons/512x512-profile.webp"
 PROFILE_IMAGE_FOLDER = os.path.join("uploads", "profile_images")
 PROFILE_IMAGE_ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
-PROFILE_IMAGE_MAX_SIZE = 2 * 1024 * 1024
+PROFILE_IMAGE_FORMATS = ("PNG", "JPEG", "WEBP")
+PROFILE_IMAGE_MAX_PIXELS = 25_000_000  # Schutz vor Dekompressionsbomben
 
 # ABS_FOLDER: berechne relativ zum Modul, kein app.static_folder nötig
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -64,18 +65,19 @@ def save_profile_image(uploaded_file, user):
 
     try:
         # Prüft, ob es sich wirklich um eine valide Bilddatei handelt
-        img = Image.open(uploaded_file.stream)
+        img = Image.open(uploaded_file.stream, formats=PROFILE_IMAGE_FORMATS)
+        if img.width * img.height > PROFILE_IMAGE_MAX_PIXELS:
+            return "Das Bild hat zu viele Pixel"
         img.verify()
         uploaded_file.stream.seek(0)
-        img = Image.open(uploaded_file.stream)
+        img = Image.open(uploaded_file.stream, formats=PROFILE_IMAGE_FORMATS)
+
+        # Bild auf max. 384x384 begrenzen (optimale Schärfe für Retina-Displays bei minimaler Dateigröße)
+        if img.mode not in ("RGB", "RGBA"):
+            img = img.convert("RGBA")
+        img.thumbnail((384, 384))
     except Exception:
         return "Ungültige oder beschädigte Bilddatei"
-
-    # Bild auf max. 384x384 begrenzen (optimale Schärfe für Retina-Displays bei minimaler Dateigröße)
-    if img.mode not in ("RGB", "RGBA"):
-        img = img.convert("RGBA")
-
-    img.thumbnail((384, 384))
 
     # Als WebP komprimieren und als persistente Data-URL direkt in der PostgreSQL-DB ablegen
     try:

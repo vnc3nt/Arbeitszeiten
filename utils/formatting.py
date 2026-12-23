@@ -1,4 +1,13 @@
-from datetime import date
+import os
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+APP_TIMEZONE = ZoneInfo(os.environ.get("APP_TIMEZONE", "Europe/Berlin"))
+
+
+def local_today():
+    """Heutiges Datum in der App-Zeitzone (der Server läuft oft in UTC)."""
+    return datetime.now(APP_TIMEZONE).date()
 
 
 def format_hours_clock(decimal_hours, pad_hours=False):

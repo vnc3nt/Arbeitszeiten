@@ -107,7 +107,7 @@ TRANSLATIONS = {
         'dialog.username.submit': 'Speichern',
         
         'dialog.password.title': 'Passwort ändern',
-        'dialog.password.desc': 'Verwende mindestens 8 Zeichen für ein sicheres Passwort',
+        'dialog.password.desc': 'Verwende mindestens 10 Zeichen für ein sicheres Passwort',
         'dialog.password.current': 'Aktuelles Passwort',
         'dialog.password.new': 'Neues Passwort',
         'dialog.password.confirm': 'Neues Passwort bestätigen',
@@ -165,6 +165,7 @@ TRANSLATIONS = {
         'auth.error.invalid_credentials': 'Benutzername oder Passwort ist falsch',
         'auth.error.terms_required': 'Sie müssen der Datenschutzerklärung und den AGB zustimmen.',
         'auth.error.username_exists': 'Benutzername existiert bereits.',
+        'auth.error.password_common': 'Dieses Passwort ist zu einfach. Bitte wähle ein anderes.',
         'auth.terms_prefix': 'Ich habe die',
         'auth.terms_dpa': 'Datenschutzerklärung',
         'auth.terms_and': 'und',
@@ -256,7 +257,7 @@ TRANSLATIONS = {
         'dialog.username.submit': 'Save',
         
         'dialog.password.title': 'Change Password',
-        'dialog.password.desc': 'Use at least 8 characters for a secure password',
+        'dialog.password.desc': 'Use at least 10 characters for a secure password',
         'dialog.password.current': 'Current password',
         'dialog.password.new': 'New password',
         'dialog.password.confirm': 'Confirm new password',
@@ -314,6 +315,7 @@ TRANSLATIONS = {
         'auth.error.invalid_credentials': 'The username or password is incorrect',
         'auth.error.terms_required': 'You must agree to the Privacy Policy and Terms of Service.',
         'auth.error.username_exists': 'Username already exists.',
+        'auth.error.password_common': 'This password is too common. Please choose another one.',
         'auth.terms_prefix': 'I have read and agree to the',
         'auth.terms_dpa': 'Privacy Policy',
         'auth.terms_and': 'and',

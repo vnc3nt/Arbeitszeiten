@@ -1,11 +1,10 @@
-from datetime import date
 from decimal import Decimal
 from sqlalchemy import func
 from models import db, data, profiles
 from translations import get_translation, get_month_name
 from utils.formatting import (
     format_decimal_hours, format_hours, format_time_24h,
-    format_total_hours_with_sign, get_month_start, get_next_month_start,
+    format_total_hours_with_sign, get_month_start, get_next_month_start, local_today,
     serialize_overview_data,
 )
 from utils.session_helpers import get_current_language
@@ -63,7 +62,7 @@ def build_home_context(user_id, selected_date, include_total_hours=True, include
 
     selected_date_str = selected_date.isoformat()
     today_label = get_translation('common.today', current_lang)
-    selected_date_display = today_label if selected_date == date.today() else selected_date.strftime('%d.%m.%Y')
+    selected_date_display = today_label if selected_date == local_today() else selected_date.strftime('%d.%m.%Y')
 
     day_total_hours = db.session.query(func.sum(data.data)).filter(
         data.profileid == user_id,
@@ -90,7 +89,7 @@ def build_home_context(user_id, selected_date, include_total_hours=True, include
 
         total_deficit = Decimal('0')
         current_month = earliest_entry.replace(day=1)
-        end_month = date.today().replace(day=1)
+        end_month = local_today().replace(day=1)
 
         while current_month <= end_month:
             current_maxhours = cached_month_maxhours(current_month)
@@ -122,7 +121,7 @@ def build_home_context(user_id, selected_date, include_total_hours=True, include
 
         overview_data = {}
         current_month = earliest_entry.replace(day=1)
-        end_month = date.today().replace(day=1)
+        end_month = local_today().replace(day=1)
 
         while current_month <= end_month:
             year = current_month.year

@@ -1,9 +1,13 @@
 .env
+.env.*
 __pycache__
 venv
 .venv
 .venv-local
 .DS_Store
-alteLogins.rtf
+.parcel-cache
+node_modules
+static/uploads
+*.rtf
 *.docx
 ~*.docx

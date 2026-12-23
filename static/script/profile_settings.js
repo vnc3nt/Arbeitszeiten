@@ -8,7 +8,8 @@ function syncPageScrollLock() {
 let dialogCloseOnClick = (e) => {
     e.stopPropagation();
     let elem = e.target.closest("dialog");
-    if (!elem) return;
+    // Nur Klicks auf den Hintergrund; Tastatur-Klicks auf Buttons haben die Koordinaten 0/0
+    if (!elem || e.target !== elem) return;
 
     if (
         elem.offsetTop > e.y ||
@@ -115,7 +116,10 @@ window.addEventListener("DOMContentLoaded", (e) => {
                     "Content-type": "application/json; charset=UTF-8",
                     "X-CSRFToken": csrfToken || ""
                 }
-            }).then((resp) => resp.json());
+            }).then((resp) => {
+                if (!resp.ok) throw new Error(`Username check failed: ${resp.status}`);
+                return resp.json();
+            });
             if (!res.exists) {
                 form.submit();
             } else {
@@ -392,7 +396,7 @@ window.addEventListener("DOMContentLoaded", () => {
         if (delBtn) {
             delBtn.addEventListener("click", async (e) => {
                 e.preventDefault();
-                if (!confirm("Arbeitsprofil wirklich löschen?")) {
+                if (!confirm(manageProfilesDialog.dataset.deleteConfirm)) {
                     return;
                 }
 
@@ -626,9 +630,8 @@ window.addEventListener("DOMContentLoaded", () => {
                         </div>
 
                         <div class="profile-input-wrapper">
-                            <input type="text" name="name" value="${newProfile.name}" maxlength="30"
-                                class="profile-name-input" aria-label="${newProfile.name}"
-                                data-original-name="${newProfile.name}"
+                            <input type="text" name="name" maxlength="30"
+                                class="profile-name-input"
                                 placeholder="Profilname">
                         </div>
 
@@ -666,6 +669,12 @@ window.addEventListener("DOMContentLoaded", () => {
                 const tempDiv = document.createElement("div");
                 tempDiv.innerHTML = rowHtml.trim();
                 const newRowElem = tempDiv.firstElementChild;
+
+                // Namen über das DOM setzen statt in HTML einzubetten
+                const newNameInput = newRowElem.querySelector(".profile-name-input");
+                newNameInput.value = newProfile.name;
+                newNameInput.setAttribute("aria-label", newProfile.name);
+                newNameInput.setAttribute("data-original-name", newProfile.name);
 
                 list.appendChild(newRowElem);
                 bindProfileRowEvents(newRowElem);
@@ -738,7 +747,10 @@ window.addEventListener("DOMContentLoaded", () => {
                 try {
                     const response = await fetch("/set-language", {
                         method: "POST",
-                        headers: { "X-Requested-With": "fetch" },
+                        headers: {
+                            "X-Requested-With": "fetch",
+                            "X-CSRFToken": document.querySelector('meta[name="csrf-token"]')?.content || ""
+                        },
                         body: formData
                     });
                     if (response.ok) {
@@ -803,7 +815,10 @@ window.addEventListener("DOMContentLoaded", () => {
             formData.append("theme", theme);
             fetch("/set-theme", {
                 method: "POST",
-                headers: { "X-Requested-With": "fetch" },
+                headers: {
+                    "X-Requested-With": "fetch",
+                    "X-CSRFToken": document.querySelector('meta[name="csrf-token"]')?.content || ""
+                },
                 body: formData
             }).catch(console.error);
         });

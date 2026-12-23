@@ -1,6 +1,6 @@
 import os
 from urllib.parse import urlparse
-from flask import Blueprint, render_template, request, send_file, session, url_for
+from flask import Blueprint, current_app, render_template, request, send_file, session, url_for
 from translations import SUPPORTED_LANGUAGES
 from utils.session_helpers import get_current_language
 from login import _get_valid_token
@@ -32,7 +32,7 @@ def _document(filename_template):
     if lang not in SUPPORTED_LANGUAGES:
         lang = "de"
     filename = filename_template.format(lang=lang)
-    filepath = os.path.join("static", "docs", filename)
+    filepath = os.path.join(current_app.static_folder, "docs", filename)
     if not os.path.exists(filepath):
         return "Dokument nicht gefunden", 404
     return send_file(filepath, as_attachment=True, download_name=filename)
