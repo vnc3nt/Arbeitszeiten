@@ -1,0 +1,7 @@
+{# Umschalter DE/EN oben rechts #}
+<div class="segments lang-switch language-segmented-control" role="radiogroup" aria-label="{{ t('dialog.language.title') }}">
+    {% for code, name in [('de', 'Deutsch'), ('en', 'English')] %}
+    <button type="button" class="lang-switch-btn {% if (current_lang or 'de') == code %}is-active{% endif %}"
+        data-lang-value="{{ code }}" aria-label="{{ name }}">{{ code|upper }}</button>
+    {% endfor %}
+</div>

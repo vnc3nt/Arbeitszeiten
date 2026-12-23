@@ -1,61 +1,22 @@
-<menu id="profile-menu">
-    <ul>
-        <li class="profile-menu-username">
-            <div class="username">{{ get_username() }}</div>
-        </li>
-        <a href="https://www.paypal.com/donate/?hosted_button_id=LDQM4GTCXJJR4" rel="noopener noreferrer">
-            <li>
-                <ul>
-                    <img class="icon" src="{{url_for('static', filename='img/icons/96x96-heart.webp')}}" alt="donate">
-                </ul>
-                <ul>
-                    <div>{{ t('menu.donate') }}</div>
-                </ul>
-            </li>
-        </a>
-
-        <a href="{{ url_for('profile') }}">
-            <li>
-                <ul>
-                    <img class="icon" src="{{url_for('static', filename='img/icons/96x96-settings.webp')}}" alt="settings">
-                </ul>
-                <ul>
-                    <div>{{ t('menu.settings') }}</div>
-                </ul>
-            </li>
-        </a>
-
-        <form action="{{ url_for('logout') }}" method="post" style="margin: 0;">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-            <button type="submit" style="all: unset; cursor: pointer; width: 100%; display: block;">
-                <li>
-                    <ul>
-                        <img class="icon" src="{{url_for('static', filename='img/icons/96x96-logout.webp')}}" alt="logout">
-                    </ul>
-                    <ul>
-                        <div class="logout">{{ t('menu.logout') }}</div>
-                    </ul>
-                </li>
-            </button>
-        </form>
-
-        <div class="legal">
-            <a href="{{ url_for('impressum') }}">
-                <li>
-                    <ul>{{ t('menu.impressum') }}</ul>
-                </li>
-            </a>
-            <a href="{{ url_for('dpa', lang=current_lang) }}" download>
-                <li>
-                    <ul>{{ t('menu.dpa') }}</ul>
-                </li>
-            </a>
-            <a href="{{ url_for('agb', lang=current_lang) }}" download>
-                <li>
-                    <ul>{{ t('menu.agb') }}</ul>
-                </li>
-            </a>
-        </div>
-        
-    </ul>
-</menu>
+<div id="profile-menu">
+    <div class="menu-title username">{{ get_username() }}</div>
+    <a class="menu-item" href="https://www.paypal.com/donate/?hosted_button_id=LDQM4GTCXJJR4" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        {{ t('menu.donate') }}
+    </a>
+    <a class="menu-item" href="{{ url_for('profile') }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+        {{ t('menu.settings') }}
+    </a>
+    <form action="{{ url_for('logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <button type="submit" class="menu-item is-danger">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            {{ t('menu.logout') }}
+        </button>
+    </form>
+    <hr class="menu-divider">
+    <a class="menu-item is-quiet" href="{{ url_for('impressum') }}">{{ t('menu.impressum') }}</a>
+    <a class="menu-item is-quiet" href="{{ url_for('dpa', lang=current_lang) }}" download>{{ t('menu.dpa') }}</a>
+    <a class="menu-item is-quiet" href="{{ url_for('agb', lang=current_lang) }}" download>{{ t('menu.agb') }}</a>
+</div>

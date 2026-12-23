@@ -1,50 +1,3 @@
-let dialogNormalShowModal = HTMLDialogElement.prototype.showModal;
-
-function syncPageScrollLock() {
-    const hasOpenOverlay = document.querySelector("dialog[open], #profile-menu-btn[open]");
-    document.body.classList.toggle("dialog-open", Boolean(hasOpenOverlay));
-}
-
-let dialogCloseOnClick = (e) => {
-    e.stopPropagation();
-    let elem = e.target.closest("dialog");
-    // Nur Klicks auf den Hintergrund; Tastatur-Klicks auf Buttons haben die Koordinaten 0/0
-    if (!elem || e.target !== elem) return;
-
-    if (
-        elem.offsetTop > e.y ||
-        elem.offsetTop + elem.offsetHeight < e.y ||
-        elem.offsetLeft - elem.offsetWidth / 2 > e.x ||
-        elem.offsetLeft + elem.offsetWidth / 2 < e.x
-    ) {
-        elem.close();
-    }
-};
-
-window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-        let bg_modal = document.getElementById("modal-background");
-        if (bg_modal) bg_modal.style.display = "none";
-    }
-}, true);
-
-HTMLDialogElement.prototype.showModal = function () {
-    let bg_modal = document.getElementById("modal-background");
-    if (bg_modal) bg_modal.style.display = "block";
-    dialogNormalShowModal.apply(this, arguments);
-    syncPageScrollLock();
-    this.addEventListener("click", dialogCloseOnClick);
-};
-
-let dialogNormalModalClose = HTMLDialogElement.prototype.close;
-HTMLDialogElement.prototype.close = function () {
-    let bg_modal = document.querySelector("#modal-background");
-    if (bg_modal) bg_modal.style.display = "none";
-    dialogNormalModalClose.apply(this, arguments);
-    this.removeEventListener("click", dialogCloseOnClick);
-    syncPageScrollLock();
-};
-
 // ── Animated profile-menu close helper ───────────────────────────────────────
 // Closes the profile menu with the same CSS animation as the summary click.
 // Called from the outside-click and Escape handlers (registered only once).
@@ -123,10 +76,10 @@ window.addEventListener("DOMContentLoaded", (e) => {
             if (!res.exists) {
                 form.submit();
             } else {
-                alert(isEn ? "Username already exists" : "Benutzername existiert bereits");
+                showMessage(isEn ? "Username already exists" : "Benutzername existiert bereits");
             }
         } catch (error) {
-            alert(isEn ? "Could not verify username" : "Benutzername konnte nicht geprüft werden");
+            showMessage(isEn ? "Could not verify username" : "Benutzername konnte nicht geprüft werden");
         }
     });
 
@@ -204,7 +157,7 @@ window.addEventListener("DOMContentLoaded", () => {
             }
         } catch (err) {
             console.error(err);
-            alert(err.message || "Reihenfolge konnte nicht gespeichert werden");
+            showMessage(err.message || "Reihenfolge konnte nicht gespeichert werden");
         }
     };
 
@@ -268,7 +221,7 @@ window.addEventListener("DOMContentLoaded", () => {
             } catch (err) {
                 input.classList.add("save-error");
                 setTimeout(() => input.classList.remove("save-error"), 1500);
-                alert(err.message || "Profil konnte nicht umbenannt werden");
+                showMessage(err.message || "Profil konnte nicht umbenannt werden");
                 input.value = originalName;
             }
         };
@@ -286,7 +239,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
         // 1b. Auto-save profile color on change
         const colorInput = row.querySelector(".profile-color-input");
-        const colorPreview = row.querySelector(".profile-color-preview-circle");
+        const colorPreview = row.querySelector(".profile-color");
         if (colorInput) {
             colorInput.addEventListener("change", async () => {
                 const newColor = colorInput.value;
@@ -294,9 +247,7 @@ window.addEventListener("DOMContentLoaded", () => {
                 if (newColor === originalColor) return;
 
                 if (colorPreview) {
-                    colorPreview.style.backgroundColor = newColor;
                     colorPreview.style.setProperty("--row-profile-color", newColor);
-                    colorPreview.classList.remove("is-empty");
                 }
 
                 try {
@@ -326,16 +277,13 @@ window.addEventListener("DOMContentLoaded", () => {
                     const opt = selector?.querySelector(`option[value="${profileId}"]`);
                     if (opt) opt.setAttribute("data-color", newColor);
                 } catch (err) {
-                    alert(err.message || "Farbe konnte nicht gespeichert werden");
-                    colorInput.value = originalColor || "#7300ff";
+                    showMessage(err.message || "Farbe konnte nicht gespeichert werden");
+                    colorInput.value = originalColor || designToken("primary");
                     if (colorPreview) {
                         if (originalColor) {
-                            colorPreview.style.backgroundColor = originalColor;
                             colorPreview.style.setProperty("--row-profile-color", originalColor);
-                            colorPreview.classList.remove("is-empty");
                         } else {
-                            colorPreview.style.backgroundColor = "";
-                            colorPreview.classList.add("is-empty");
+                            colorPreview.style.removeProperty("--row-profile-color");
                         }
                     }
                 }
@@ -367,26 +315,20 @@ window.addEventListener("DOMContentLoaded", () => {
                     }
 
                     const isVisible = data.visible;
-                    const eyeOpen = visBtn.querySelector(".eye-open-icon");
-                    const eyeClosed = visBtn.querySelector(".eye-closed-icon");
 
                     if (isVisible) {
                         row.classList.remove("is-hidden");
                         visBtn.classList.remove("is-hidden");
                         visBtn.title = "Profil ausblenden";
                         visBtn.setAttribute("aria-label", "Profil ausblenden");
-                        if (eyeOpen) eyeOpen.style.display = "";
-                        if (eyeClosed) eyeClosed.style.display = "none";
                     } else {
                         row.classList.add("is-hidden");
                         visBtn.classList.add("is-hidden");
                         visBtn.title = "Profil einblenden";
                         visBtn.setAttribute("aria-label", "Profil einblenden");
-                        if (eyeOpen) eyeOpen.style.display = "none";
-                        if (eyeClosed) eyeClosed.style.display = "";
                     }
                 } catch (err) {
-                    alert(err.message || "Sichtbarkeit konnte nicht geändert werden");
+                    showMessage(err.message || "Sichtbarkeit konnte nicht geändert werden");
                 }
             });
         }
@@ -396,7 +338,7 @@ window.addEventListener("DOMContentLoaded", () => {
         if (delBtn) {
             delBtn.addEventListener("click", async (e) => {
                 e.preventDefault();
-                if (!confirm(manageProfilesDialog.dataset.deleteConfirm)) {
+                if (!await askConfirmation(manageProfilesDialog.dataset.deleteConfirm)) {
                     return;
                 }
 
@@ -419,9 +361,7 @@ window.addEventListener("DOMContentLoaded", () => {
                         throw new Error(data.error || "Fehler beim Löschen des Profils");
                     }
 
-                    row.style.transition = "all 0.25s ease-out";
-                    row.style.opacity = "0";
-                    row.style.transform = "scale(0.95)";
+                    row.classList.add("is-removing");
                     setTimeout(() => {
                         row.remove();
                         initialOrderIds = getOrderIds();
@@ -431,7 +371,7 @@ window.addEventListener("DOMContentLoaded", () => {
                     const opt = selector?.querySelector(`option[value="${profileId}"]`);
                     if (opt) opt.remove();
                 } catch (err) {
-                    alert(err.message || "Profil konnte nicht gelöscht werden");
+                    showMessage(err.message || "Profil konnte nicht gelöscht werden");
                 }
             });
         }
@@ -609,7 +549,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
                         <div class="drag-handle" title="Ziehen zum Neuanordnen"
                             aria-label="Ziehen zum Neuanordnen">
-                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <svg class="is-solid" viewBox="0 0 24 24">
                                 <circle cx="8.5" cy="6" r="1.6"></circle>
                                 <circle cx="8.5" cy="12" r="1.6"></circle>
                                 <circle cx="8.5" cy="18" r="1.6"></circle>
@@ -619,10 +559,9 @@ window.addEventListener("DOMContentLoaded", () => {
                             </svg>
                         </div>
 
-                        <div class="profile-color-picker-wrapper" title="Profilfarbe auswählen">
-                            <div class="profile-color-preview-circle is-empty"></div>
+                        <div class="profile-color" title="Profilfarbe auswählen">
                             <input type="color" name="color"
-                                   value="#7300ff"
+                                   value="${designToken("primary")}"
                                    class="profile-color-input"
                                    tabindex="-1"
                                    data-original-color=""
@@ -631,31 +570,28 @@ window.addEventListener("DOMContentLoaded", () => {
 
                         <div class="profile-input-wrapper">
                             <input type="text" name="name" maxlength="30"
-                                class="profile-name-input"
+                                class="field profile-name-input"
                                 placeholder="Profilname">
                         </div>
 
                         <div class="profile-actions-wrapper">
                             <button type="submit" name="profile_action" value="toggle-visibility"
-                                class="icon-btn visibility-btn"
+                                class="btn btn-icon visibility-btn"
                                 title="Profil ausblenden"
                                 aria-label="Profil ausblenden">
-                                <svg class="eye-open-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
-                                    stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <svg class="eye-open-icon" viewBox="0 0 24 24">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
                                 </svg>
-                                <svg class="eye-closed-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
-                                    stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                                <svg class="eye-closed-icon" viewBox="0 0 24 24">
                                     <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
                                     <line x1="1" y1="1" x2="23" y2="23"></line>
                                 </svg>
                             </button>
 
-                            <button type="submit" name="profile_action" value="delete" class="icon-btn delete-btn"
+                            <button type="submit" name="profile_action" value="delete" class="btn btn-icon delete-btn"
                                 title="Profil löschen" aria-label="Profil löschen">
-                                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
-                                    fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <svg viewBox="0 0 24 24">
                                     <polyline points="3 6 5 6 21 6"></polyline>
                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                     <line x1="10" y1="11" x2="10" y2="17"></line>
@@ -690,7 +626,7 @@ window.addEventListener("DOMContentLoaded", () => {
                     nameInput.select();
                 }
             } catch (err) {
-                alert(err.message || "Neues Profil konnte nicht erstellt werden");
+                showMessage(err.message || "Neues Profil konnte nicht erstellt werden");
             } finally {
                 addProfileRowBtn.disabled = false;
             }
@@ -734,12 +670,12 @@ window.addEventListener("DOMContentLoaded", () => {
     if (!langControls.length) return;
 
     langControls.forEach(langControl => {
-        langControl.querySelectorAll(".theme-btn, .lang-switch-btn").forEach(btn => {
+        langControl.querySelectorAll("[data-lang-value]").forEach(btn => {
             btn.addEventListener("click", async () => {
                 const lang = btn.getAttribute("data-lang-value");
                 if (!lang) return;
 
-                langControl.querySelectorAll(".theme-btn, .lang-switch-btn").forEach(b => b.classList.remove("is-active"));
+                langControl.querySelectorAll("[data-lang-value]").forEach(b => b.classList.remove("is-active"));
                 btn.classList.add("is-active");
 
                 const formData = new FormData();
@@ -766,12 +702,12 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 window.addEventListener("DOMContentLoaded", () => {
-    const themeControl = document.getElementById("theme-segmented-control") || document.querySelector(".theme-segmented-control");
+    const themeControl = document.getElementById("theme-segmented-control");
     if (!themeControl) return;
 
     // Sync button state with current active theme
     const activeTheme = localStorage.getItem("app-theme") || document.documentElement.getAttribute("data-theme") || "auto";
-    themeControl.querySelectorAll(".theme-btn").forEach(btn => {
+    themeControl.querySelectorAll("[data-theme-value]").forEach(btn => {
         if (btn.getAttribute("data-theme-value") === activeTheme) {
             btn.classList.add("is-active");
         } else {
@@ -779,29 +715,15 @@ window.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    themeControl.querySelectorAll(".theme-btn").forEach(btn => {
+    themeControl.querySelectorAll("[data-theme-value]").forEach(btn => {
         btn.addEventListener("click", () => {
             const theme = btn.getAttribute("data-theme-value");
             if (!theme) return;
 
-            themeControl.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("is-active"));
+            themeControl.querySelectorAll("[data-theme-value]").forEach(b => b.classList.remove("is-active"));
             btn.classList.add("is-active");
 
-            // Apply theme classes immediately to documentElement
-            if (theme === "dark") {
-                document.documentElement.classList.add("dark-mode");
-                document.documentElement.classList.remove("light-mode");
-            } else if (theme === "light") {
-                document.documentElement.classList.add("light-mode");
-                document.documentElement.classList.remove("dark-mode");
-            } else {
-                document.documentElement.classList.remove("dark-mode", "light-mode");
-            }
-            document.documentElement.setAttribute("data-theme", theme);
-
-            if (typeof setDynamicCardBackground === "function") {
-                setDynamicCardBackground();
-            }
+            applyTheme(theme);
 
             // Persist locally
             try {
@@ -924,7 +846,7 @@ window.addEventListener("DOMContentLoaded", (e) => {
         event.preventDefault();
         canvas.toBlob((blob) => {
             if (!blob) {
-                alert("Das Bild konnte nicht zugeschnitten werden");
+                showMessage("Das Bild konnte nicht zugeschnitten werden");
                 return;
             }
             const croppedFile = new File([blob], "profile.png", {type: "image/png"});
@@ -1127,7 +1049,7 @@ window.addEventListener("DOMContentLoaded", (e) => {
                 if (!anyChecked) {
                     e.preventDefault();
                     const isEn = document.documentElement.lang === "en";
-                    alert(isEn ? "Please select at least one work profile." : "Bitte wähle mindestens ein Arbeitsprofil aus.");
+                    showMessage(isEn ? "Please select at least one work profile." : "Bitte wähle mindestens ein Arbeitsprofil aus.");
                 } else {
                     // Close dialog smoothly when starting download
                     setTimeout(() => {

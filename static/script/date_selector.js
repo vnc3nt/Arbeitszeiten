@@ -495,17 +495,9 @@ function openOverviewModal() {
         const body = modal.querySelector('.overview-body');
         if (body) {
             body.innerHTML = `
-                <div class="overview-skeletons" aria-hidden="true">
+                <div class="overview-skeletons">
                     <span class="sr-only">Inhalte werden geladen</span>
-                    ${Array.from({ length: 6 }).map(() => `
-                        <div class="skeleton-row">
-                            <div class="skeleton-thumb"></div>
-                            <div class="skeleton-lines">
-                                <div class="skeleton-line short"></div>
-                                <div class="skeleton-line long"></div>
-                            </div>
-                        </div>
-                    `).join('')}
+                    ${'<div class="skeleton-row"></div>'.repeat(6)}
                 </div>
             `;
             // mark modal as busy for accessibility
@@ -525,7 +517,7 @@ function openOverviewModal() {
             .catch((error) => {
                 const body = modal.querySelector('.overview-body');
                 if (body) {
-                    body.innerHTML = '<div class="overview-loading-container"><div class="overview-loading-text">Übersicht konnte nicht geladen werden.</div></div>';
+                    body.innerHTML = '<div class="overview-loading">Übersicht konnte nicht geladen werden.</div>';
                 }
                 modal.removeAttribute('aria-busy');
                 showActionError('Übersicht konnte nicht geladen werden. Bitte erneut versuchen.');

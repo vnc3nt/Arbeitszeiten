@@ -1,0 +1,721 @@
+/* Startseite: Summenkarten, Tag, Aufgabenblöcke, Aufgabenkarte und Übersicht.
+   Aussehen kommt ausschließlich als Variable aus design.css. */
+
+.page-home {
+  --actions-bottom: max(1.2rem, env(safe-area-inset-bottom, 0px));
+  --actions-space: calc(var(--h-action) + var(--actions-bottom) + var(--space-4));
+  --content-side: 1.2rem;
+}
+
+/* Farbiger Rand links und rechts in der Farbe des Arbeitsprofils */
+.profile-vignette-overlay {
+  --glow: color-mix(in srgb, var(--profile-overlay-color, transparent) var(--profile-glow-strength), transparent);
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--glow), transparent 5%, transparent 95%, var(--glow));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, currentColor 25%, currentColor 75%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, currentColor 25%, currentColor 75%, transparent);
+}
+
+/* ---------- Profilauswahl ---------- */
+
+.profile-selector-form {
+  position: absolute;
+  top: calc(var(--header-top) + 3.8rem);
+  left: 50%;
+  z-index: 1000;
+  max-width: calc(100vw - 4rem);
+  margin: 0;
+  transform: translateX(-50%);
+}
+
+.profile-select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  transition: border-color var(--motion);
+}
+
+.profile-select-wrapper:focus-within {
+  border-color: var(--primary);
+}
+
+#profile-selector {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 6.5rem;
+  max-width: 100%;
+  height: var(--h-chip);
+  padding: 0 calc(var(--space-6) + var(--icon)) 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+#profile-selector option {
+  background: var(--page);
+  color: var(--text);
+}
+
+.profile-select-arrow {
+  position: absolute;
+  right: var(--space-4);
+  pointer-events: none;
+}
+
+/* ---------- Summenkarten ---------- */
+
+.top-cards {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 8.75rem;
+  min-height: 7.25rem;
+  padding: var(--space-4) var(--space-5);
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card-neutral);
+  color: var(--on-card);
+  text-align: center;
+  cursor: pointer;
+  transition: transform var(--motion);
+}
+
+.card:active {
+  transform: scale(var(--press-scale));
+}
+
+/* --level (0 bis 1) setzt card_background.js je nach Stundenstand */
+.card.is-positive {
+  background: color-mix(in srgb, var(--card-positive) calc(var(--level, 0) * 100%), var(--card-neutral));
+}
+
+.card.is-negative {
+  background: color-mix(in srgb, var(--card-negative) calc(var(--level, 0) * 100%), var(--card-neutral));
+}
+
+.progress-background {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--card-meter);
+  transition: width var(--motion);
+}
+
+.card-content {
+  position: relative;
+}
+
+.card-title {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+}
+
+.card-value {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* ---------- Tag und Gesamtzeit ---------- */
+
+.tasks {
+  position: relative;
+  width: min(100%, 26rem);
+  margin: 0 auto;
+  padding: 0 var(--content-side);
+}
+
+.day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.day-selection {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+}
+
+#date-picker {
+  width: 6.9rem;
+  height: var(--h-control);
+  text-align: left;
+  cursor: pointer;
+}
+
+#date-picker.is-today {
+  width: 5.5rem;
+  opacity: 0;
+}
+
+.day-selection:focus-within {
+  border-radius: var(--radius-pill);
+  box-shadow: var(--focus-ring);
+}
+
+#date-picker:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.tasks input::-webkit-date-and-time-value {
+  text-align: inherit;
+}
+
+.tasks input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#today-label {
+  position: absolute;
+  left: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.day-arrow {
+  pointer-events: none;
+}
+
+.is-today + .day-arrow {
+  position: absolute;
+  left: 3.6rem;
+}
+
+.day-total {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Blöcke: links die erste, rechts die letzte Aufgabe ---------- */
+
+.task-blocks {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: calc(var(--h-block-selected) + var(--space-2));
+  margin: var(--space-2) calc(-1 * var(--content-side)) var(--space-3);
+  padding: 0 var(--content-side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.task-blocks::-webkit-scrollbar {
+  display: none;
+}
+
+/* Leerer Tag: dieselbe Höhe wie mit Blöcken, damit darüber nichts springt */
+.task-blocks:empty::before {
+  content: "";
+  flex: 1;
+  height: var(--h-block);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.task-block {
+  flex: 1 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: var(--h-block);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--block);
+  transition: height var(--motion);
+}
+
+.task-block.is-open {
+  border: var(--border-primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.task-block.is-paused {
+  background: var(--block-paused);
+}
+
+.task-block.is-selected {
+  height: var(--h-block-selected);
+  border: var(--border-selected);
+}
+
+.task-block.is-draft {
+  border: var(--border-selected-dashed);
+  background: none;
+}
+
+.task-gap {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 5px;
+  height: var(--h-block-selected);
+}
+
+.task-gap.is-edge {
+  flex-basis: 0;
+}
+
+/* Tippfläche deutlich breiter als der sichtbare Zwischenraum */
+button.task-gap::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--hit-right, 0px)) 0 calc(-1 * var(--hit-left, 0px));
+}
+
+/* ---------- Karte der ausgewählten Aufgabe ---------- */
+
+/* Karte und Platzhalter liegen übereinander und sind dadurch immer gleich groß */
+.task-panel {
+  display: grid;
+}
+
+.task-panel > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.task-card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.task-card.is-empty {
+  visibility: hidden;
+}
+
+.task-title-row {
+  position: relative;
+}
+
+#task-title {
+  padding-right: var(--h-control);
+  font-size: var(--text-md);
+  text-overflow: ellipsis;
+}
+
+.task-delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-content: center;
+  width: var(--h-control);
+  height: var(--h-control);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+}
+
+.task-times {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.task-time {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  height: var(--h-action);
+  padding: 0 var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--secondary);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+}
+
+.task-time:focus-within {
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+.task-time-value {
+  position: relative;
+  display: block;
+  height: 1.5rem;
+  color: var(--text);
+  font-size: var(--text-md);
+  line-height: 1.5rem;
+}
+
+.task-time input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-time input:focus,
+#task-duration-input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* "Jetzt" bzw. "–", solange keine Uhrzeit gesetzt ist */
+.task-time-value:not([data-label=""])::before {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.task-time-value:not([data-label=""]) input:not(:focus) {
+  opacity: 0;
+}
+
+.task-time-value:focus-within::before {
+  content: none !important;
+}
+
+.task-duration-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.task-step {
+  width: 3.6rem;
+  height: var(--h-control);
+  padding: 0;
+}
+
+.task-duration {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--h-control);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-tight);
+  text-align: center;
+}
+
+.task-duration.is-paused {
+  color: var(--text-muted);
+}
+
+.task-empty {
+  display: grid;
+  place-content: center;
+}
+
+.task-empty,
+.task-elsewhere {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* Außerhalb des Flusses, damit der Hinweis das Layout nicht verschiebt */
+.task-elsewhere {
+  position: absolute;
+  top: 100%;
+  right: var(--content-side);
+  left: var(--content-side);
+  padding-top: var(--space-3);
+}
+
+/* Immer an derselben Stelle am unteren Bildschirmrand */
+.task-actions {
+  position: fixed;
+  bottom: var(--actions-bottom);
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  gap: var(--space-3);
+  width: min(100%, 26rem);
+  padding: 0 var(--content-side);
+  transform: translateX(-50%);
+}
+
+.task-action {
+  flex: 1 1 0;
+  height: var(--h-action);
+}
+
+@media (hover: hover) {
+  .task-delete:hover {
+    color: var(--text);
+  }
+}
+
+/* ---------- Übersicht ---------- */
+
+.dialog.overview {
+  display: flex;
+  flex-direction: column;
+  max-width: 36rem;
+  overflow: hidden;
+}
+
+.dialog-close {
+  position: absolute;
+  top: var(--pad-dialog);
+  right: var(--pad-dialog);
+}
+
+.overview .dialog-header {
+  display: grid;
+  place-content: center;
+  min-height: var(--h-control);
+  margin-bottom: var(--space-4);
+  padding: 0 calc(var(--h-control) + var(--space-2));
+}
+
+.overview-body {
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: var(--radius-list);
+}
+
+.overview-year + .overview-year {
+  margin-top: var(--space-5);
+}
+
+.overview-year h4 {
+  margin: 0 var(--space-4) var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.overview-month {
+  padding: var(--pad-row);
+  border: var(--border);
+  border-radius: var(--radius-list);
+  background: var(--surface);
+}
+
+.overview-month + .overview-month {
+  margin-top: var(--space-3);
+}
+
+.month-header,
+.overview-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.3rem;
+  padding: 0 var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.month-header {
+  font-weight: var(--weight-bold);
+}
+
+.overview-entry {
+  border-radius: var(--radius-list-item);
+  cursor: pointer;
+}
+
+.month-surplus {
+  color: var(--success-text);
+}
+
+.month-deficit {
+  color: var(--danger-text);
+}
+
+.month-neutral {
+  color: var(--text-muted);
+}
+
+@media (hover: hover) {
+  .overview-entry:hover {
+    background: var(--secondary);
+  }
+}
+
+.overview-loading {
+  padding: var(--space-7) var(--space-4);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.overview-skeletons {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skeleton-row {
+  height: var(--h-control);
+  border-radius: var(--radius-list);
+  background: var(--skeleton);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s linear infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ---------- Rückmeldungen ---------- */
+
+.action-loading-indicator {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: -1rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: var(--border-spinner);
+  border-top-color: var(--text);
+  border-radius: var(--radius-round);
+  animation: action-spin 0.8s linear infinite;
+}
+
+@keyframes action-spin {
+  to { transform: rotate(360deg); }
+}
+
+.action-error-banner {
+  display: none;
+  position: fixed;
+  top: var(--header-top);
+  left: 50%;
+  z-index: 9999;
+  width: max-content;
+  max-width: min(92vw, 38rem);
+  border: var(--border-danger);
+  background: var(--surface-overlay);
+  color: var(--text);
+  box-shadow: var(--shadow-overlay);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+/* ---------- Handy: Inhalt scrollt bei Platzmangel unter dem Kopfbereich ---------- */
+
+@media (max-width: 765px) {
+  body.page-home {
+    --home-header: calc(var(--header-top) + 6.6rem);
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--home-header) - var(--actions-space));
+    margin-top: var(--home-header);
+    padding-top: var(--space-3);
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  .top-cards {
+    gap: var(--space-4);
+    margin: auto 0 var(--space-6);
+  }
+
+  .tasks {
+    margin-bottom: auto;
+  }
+}
+
+@media (max-width: 765px) and (max-height: 740px) {
+  .card {
+    min-height: 0;
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .top-cards {
+    margin-bottom: var(--space-3);
+  }
+}
+
+@media (max-width: 359px) {
+  .card {
+    min-width: 0;
+    padding-inline: var(--space-4);
+  }
+
+  .card-value {
+    font-size: var(--text-2xl);
+  }
+}
+
+/* ---------- Desktop ---------- */
+
+@media (min-width: 766px) {
+  .container {
+    display: grid;
+    align-content: start;
+    gap: var(--space-7);
+    padding: 8.5rem 3rem var(--actions-space);
+  }
+
+  .top-cards {
+    gap: var(--space-8);
+  }
+
+  .card {
+    min-width: 16rem;
+    min-height: 9.5rem;
+    padding: var(--space-6) var(--space-7);
+  }
+
+  .card-title {
+    font-size: var(--text-xl);
+  }
+
+  .card-value {
+    font-size: var(--text-4xl);
+  }
+}
+
+@media (min-width: 766px) and (max-height: 900px) {
+  .container {
+    gap: var(--space-5);
+    padding-top: 7.8rem;
+  }
+
+  .card {
+    min-height: 0;
+    padding: var(--space-4) var(--space-7);
+  }
+}

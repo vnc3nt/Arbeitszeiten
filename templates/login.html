@@ -1,84 +1,22 @@
 {% extends "index.html" %}
-{% block body_class %}auth-body{% endblock %}
 {% block title %}
 <title>{{ t('auth.login') }}</title>
 {% endblock title %}
-{% block head_tags %}
-<style>
-    @media (prefers-color-scheme: dark), (prefers-color-scheme: no-preference) {
-        html:not(.light-mode) body {
-            background-image: conic-gradient(from var(--angle), #27002c, #000000, #27002c);
-        }
-    }
-
-    @media (prefers-color-scheme: light) {
-        html:not(.dark-mode) body {
-            background-image: conic-gradient(from var(--angle), #660074, #ffffff, #660074);
-        }
-    }
-
-    body {
-        animation: animation 15s ease-in-out infinite;
-        min-height: 100vh;
-        height: auto;
-        overflow-y: auto;
-        background-size: 200% 200%;
-        backdrop-filter: blur(150px);
-        background-position: bottom;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-    }
-
-    @property --angle {
-        syntax: "<angle>";
-        initial-value: 0deg;
-        inherits: false;
-    }
-
-    @keyframes animation {
-        0% {
-            --angle: -45deg;
-        }
-        50% {
-            --angle: 45deg;
-        }
-        100% {
-            --angle: -45deg;
-        }
-    }
-</style>
-{% endblock head_tags %}
 {% block content %}
 
-<div class="auth-lang-switch language-segmented-control" role="radiogroup" aria-label="{{ t('dialog.language.title') }}">
-    <button type="button"
-        class="auth-lang-btn lang-switch-btn {% if current_lang == 'de' or not current_lang %}is-active{% endif %}"
-        data-lang-value="de"
-        aria-label="Deutsch">
-        <span>DE</span>
-    </button>
-    <button type="button"
-        class="auth-lang-btn lang-switch-btn {% if current_lang == 'en' %}is-active{% endif %}"
-        data-lang-value="en"
-        aria-label="English">
-        <span>EN</span>
-    </button>
-</div>
+{% include "snippets/lang_switch.html" %}
 
-<div class="auth-page-container">
+<div class="auth-page">
     <div class="auth-card">
         <div class="auth-header">
             <img class="auth-logo" src="{{ url_for('static', filename='img/logo/logo.webp') }}" alt="Arbeitszeiten">
-            <h1 class="auth-title">{{ t('auth.login') }}</h1>
-            <p class="auth-subtitle">{{ t('auth.login_subtitle') }}</p>
+            <h1>{{ t('auth.login') }}</h1>
+            <p>{{ t('auth.login_subtitle') }}</p>
         </div>
 
         {% if login_error %}
-        <div class="auth-error-banner" role="alert">
-            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+        <div class="notice notice-danger" role="alert">
+            <svg viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="12" y1="8" x2="12" y2="12"></line>
                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -90,30 +28,26 @@
         <form action="" method="post" class="auth-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
             
-            <div class="auth-input-group">
+            <div>
                 <label for="username_input" class="auth-label">{{ t('auth.username') }}</label>
-                <input type="text" id="username_input" name="username_input" class="auth-input" placeholder="{{ t('auth.username') }}" required autofocus autocomplete="username">
+                <input type="text" id="username_input" name="username_input" class="field" placeholder="{{ t('auth.username') }}" required autofocus autocomplete="username">
             </div>
 
-            <div class="auth-input-group">
+            <div>
                 <label for="password_input" class="auth-label">{{ t('auth.password') }}</label>
-                <input type="password" id="password_input" name="password_input" class="auth-input" placeholder="{{ t('auth.password') }}" required autocomplete="current-password">
+                <input type="password" id="password_input" name="password_input" class="field" placeholder="{{ t('auth.password') }}" required autocomplete="current-password">
             </div>
 
-            <button type="submit" class="auth-submit-btn prim_button_style" name="login_btn">{{ t('auth.login') }}</button>
+            <p class="auth-switch">
+                <span>{{ t('auth.no_account') }}</span>
+                <a href="{{ url_for('register') }}">{{ t('auth.register') }}</a>
+            </p>
+
+            <button type="submit" class="btn btn-primary btn-wide" name="login_btn">{{ t('auth.login') }}</button>
         </form>
-
-        <div class="auth-footer-text">
-            <span>{{ t('auth.no_account') }}</span>
-            <a href="{{ url_for('register') }}" class="auth-link">{{ t('auth.register') }}</a>
-        </div>
     </div>
 
-    <div class="legal auth-legal">
-        <a href="{{ url_for('impressum') }}">{{ t('menu.impressum') }}</a>
-        <a href="{{ url_for('dpa', lang=current_lang) }}" download>{{ t('menu.dpa') }}</a>
-        <a href="{{ url_for('agb', lang=current_lang) }}" download>{{ t('menu.agb') }}</a>
-    </div>
+    {% include "snippets/auth_legal.html" %}
 </div>
 
 {% endblock content %}

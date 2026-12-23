@@ -315,7 +315,7 @@ const TaskUI = (() => {
         el.actions.replaceChildren(...buttons.map(([action, label, iconName, primary]) => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = `task-action${primary ? ' is-primary' : ''}`;
+            button.className = `btn task-action${primary ? ' btn-primary' : ''}`;
             button.dataset.action = action;
             button.innerHTML = iconName ? icon(iconName) : '';
             button.append(label);

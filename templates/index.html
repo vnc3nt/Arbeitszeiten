@@ -3,37 +3,23 @@
 <html lang="{{ current_lang or 'de' }}" class="{% if current_theme == 'dark' %}dark-mode{% elif current_theme == 'light' %}light-mode{% endif %}" data-theme="{{ current_theme or 'auto' }}">
     <head>
         <meta charset="utf-8" />
-        <script>
-            (function() {
-                var serverTheme = '{{ current_theme or "auto" }}';
-                var localTheme = localStorage.getItem('app-theme') || serverTheme;
-                if (localTheme === 'dark') {
-                    document.documentElement.classList.add('dark-mode');
-                    document.documentElement.classList.remove('light-mode');
-                } else if (localTheme === 'light') {
-                    document.documentElement.classList.add('light-mode');
-                    document.documentElement.classList.remove('dark-mode');
-                } else {
-                    document.documentElement.classList.remove('dark-mode', 'light-mode');
-                }
-                document.documentElement.setAttribute('data-theme', localTheme);
-            })();
-        </script>
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
         <meta name="color-scheme" content="light dark" />
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <script type="text/javascript" src="{{ url_for('static', filename='script/regex.js') }}"></script>
-        <script type="text/javascript" src="{{ url_for('static', filename='script/profile_settings.js') }}"></script>
         <link rel="icon" href="{{ url_for('static', filename='img/appicons/512x512.png')}}">
         <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/appicons/512x512.png')}}">
-        <link rel="manifest" href="{{ url_for('static', filename='manifest/1.json')}}" >
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" >
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/desktop.css') }}" media="(min-width: 766px)" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}" media="(max-width: 765px)" />
+        <link rel="manifest" href="{{ url_for('pwa.manifest') }}" >
+        <meta name="theme-color" content="{{ design_token('page') }}">
+        {# design.css legt das gesamte Aussehen fest und muss zuerst geladen werden #}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/design.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <script src="{{ url_for('static', filename='script/theme.js') }}"></script>
+        <script src="{{ url_for('static', filename='script/dialogs.js') }}"></script>
+        <script type="text/javascript" src="{{ url_for('static', filename='script/regex.js') }}"></script>
+        <script type="text/javascript" src="{{ url_for('static', filename='script/profile_settings.js') }}"></script>
         <meta name="mobile-web-app-capable" content="yes"> <!-- Safari -->
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"> <!-- Safari -->
-        <meta name="theme-color" content="var(--website-background-color)"> <!-- Chrome, Firefox OS and Opera -->
         {% block head_tags %} <!-- TODO sometimes app is stuck when server shuts down even after reboot of server-->
         {# use to add script-tags, link-tags etc. in other files into the head section #}
         {% endblock head_tags %}
@@ -48,7 +34,7 @@
         {% endif %}
         {% endblock title %}
     </head>
-    <body class="{% block body_class %}{% endblock %}">
+    <body data-ok="{{ t('common.ok') }}" data-cancel="{{ t('common.cancel') }}" data-delete="{{ t('common.delete') }}" class="{% block body_class %}{% endblock %}">
         <div id="content">
             <main id="home-content" class="{% block main_class %}{% endblock %}">
                 {% block content required %}
