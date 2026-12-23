@@ -580,7 +580,7 @@ dialog::backdrop {
 }
 
 .settings-header {
-  padding: 0 var(--pad-card) var(--space-2);
+  padding-bottom: var(--space-2);
 }
 
 .settings-header h1 {
@@ -595,7 +595,7 @@ dialog::backdrop {
 }
 
 .settings-section-heading {
-  padding: var(--space-2) var(--space-3) 0;
+  padding-top: var(--space-2);
 }
 
 .settings-section-heading h2 {
@@ -619,25 +619,14 @@ dialog::backdrop {
 
 .setting-label {
   display: block;
-  margin: var(--space-4) var(--space-3) var(--space-2);
+  margin: var(--space-4) 0 var(--space-2);
   color: var(--text-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
 }
 
-/* Beschriftungen beginnen immer bündig mit dem Feld darunter */
-.dialog .setting-label {
-  margin-inline: 0;
-}
-
-/* Umschalter enden bündig mit dem Text der Karte */
 .card-surface .segments {
-  max-width: 20rem;
-  margin: 0 var(--space-3);
-}
-
-.card-surface > :last-child > .segments {
-  margin-bottom: var(--space-3);
+  max-width: 24rem;
 }
 
 /* ---------- Dialog: Profilbild ---------- */
@@ -692,7 +681,7 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin: 0 var(--space-3) var(--space-2);
+  margin: 0 0 var(--space-2);
 }
 
 .zoom-slider-wrap input {
@@ -1017,13 +1006,14 @@ dialog::backdrop {
 
 .impressum-content {
   width: 100%;
-  padding: var(--space-6);
+  padding: var(--pad-card);
   border: var(--border);
   border-radius: var(--radius-card);
   background: var(--surface);
 }
 
 .impressum-content h1 {
+  padding-top: var(--space-2);
   font-size: var(--text-xl);
 }
 
@@ -1045,7 +1035,7 @@ dialog::backdrop {
 
   .profile-content {
     width: 100%;
-    padding: calc(var(--header-top) + 7.4rem) max(1rem, env(safe-area-inset-right, 0px)) 3rem max(1rem, env(safe-area-inset-left, 0px));
+    padding: calc(var(--header-top) + 7.4rem) max(var(--page-side), env(safe-area-inset-right, 0px)) 3rem max(var(--page-side), env(safe-area-inset-left, 0px));
   }
 
   .settings-actions {
@@ -1054,10 +1044,11 @@ dialog::backdrop {
 
   .auth-page {
     justify-content: flex-start;
-    padding-top: calc(var(--header-top) + 4rem);
+    padding: calc(var(--header-top) + 4rem) var(--page-side) 2rem;
   }
 
   .impressum-wrapper {
+    width: calc(100% - 2 * var(--page-side));
     padding-top: calc(var(--header-top) + 3.8rem);
   }
 
