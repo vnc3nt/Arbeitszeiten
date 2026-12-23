@@ -366,10 +366,23 @@ html.light-mode .tasks {
   margin: 0.9rem 0 0;
 }
 
+/* Immer an derselben Stelle am unteren Bildschirmrand, unabhängig vom Inhalt darüber */
+.page-home {
+  --actions-bottom: max(1.2rem, env(safe-area-inset-bottom, 0px));
+  --actions-space: calc(3.2rem + var(--actions-bottom) + 0.8rem);
+}
+
 .task-actions {
+  position: fixed;
+  z-index: 10;
+  bottom: var(--actions-bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 26rem);
+  box-sizing: border-box;
+  padding: 0 1.2rem;
   display: flex;
   gap: 0.6rem;
-  margin-top: 0.9rem;
 }
 
 .tasks .task-action {
@@ -466,10 +479,11 @@ html.light-mode .tasks {
   body.page-home .container {
     --home-header: calc(var(--mobile-header-top) + 6.4rem);
     justify-content: flex-start;
-    height: calc(100dvh - var(--home-header));
+    height: calc(100dvh - var(--home-header) - var(--actions-space));
     min-height: 0;
     margin-top: var(--home-header);
     padding-top: 0.6rem !important;
+    padding-bottom: 0;
     overflow-y: auto;
     touch-action: pan-y;
   }
@@ -492,10 +506,6 @@ html.light-mode .tasks {
   .page-home .top-cards {
     margin-bottom: 0.8rem;
   }
-
-  .page-home .task-actions {
-    margin-top: 0.6rem;
-  }
 }
 
 /* Desktop: Karten und Aufgaben ohne Scrollen auf einen Laptop-Bildschirm bringen */
@@ -503,6 +513,7 @@ html.light-mode .tasks {
   .page-home .container {
     gap: 2.5rem;
     align-content: start;
+    padding-bottom: var(--actions-space);
   }
 
   .page-home .top-cards {
@@ -512,7 +523,7 @@ html.light-mode .tasks {
 
 @media (min-width: 766px) and (max-height: 900px) {
   .page-home .container {
-    padding-block: 1rem;
+    padding-top: 1rem;
     gap: 1.5rem;
   }
 
