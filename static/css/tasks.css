@@ -405,11 +405,11 @@ html.light-mode .tasks {
 
 @media (hover: hover) {
   .tasks .task-step:not(:disabled):hover,
-  .tasks .task-action:hover {
+  .tasks .task-action:not(:disabled):hover {
     background: var(--task-field-hover);
   }
 
-  .tasks .task-action.is-primary:hover {
+  .tasks .task-action.is-primary:not(:disabled):hover {
     background: var(--primary-hover);
   }
 
