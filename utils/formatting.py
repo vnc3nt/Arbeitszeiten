@@ -5,9 +5,13 @@ from zoneinfo import ZoneInfo
 APP_TIMEZONE = ZoneInfo(os.environ.get("APP_TIMEZONE", "Europe/Berlin"))
 
 
+def local_now():
+    """Aktuelle Zeit in der App-Zeitzone (der Server läuft oft in UTC)."""
+    return datetime.now(APP_TIMEZONE)
+
+
 def local_today():
-    """Heutiges Datum in der App-Zeitzone (der Server läuft oft in UTC)."""
-    return datetime.now(APP_TIMEZONE).date()
+    return local_now().date()
 
 
 def format_hours_clock(decimal_hours, pad_hours=False):
@@ -38,18 +42,6 @@ def decimal_comma_filter(value):
         return format_hours_clock(value)
     except (ValueError, TypeError):
         return str(value).replace(".", ",")
-
-
-def format_hours(decimal_hours):
-    if decimal_hours is None or decimal_hours == 0:
-        return "0:00"
-    return format_hours_clock(decimal_hours)
-
-
-def format_time_24h(decimal_hours):
-    if decimal_hours is None or decimal_hours == 0:
-        return "00:00"
-    return format_hours_clock(decimal_hours, pad_hours=True)
 
 
 def format_total_hours_with_sign(decimal_hours):

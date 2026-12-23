@@ -6,6 +6,8 @@ from sqlalchemy import func
 from models import db, users, data, category
 from utils.formatting import local_today
 from login import get_authenticated_api_user_id
+from translations import get_translation
+from utils.task_service import TaskError, ensure_untimed, lock_user, set_day_total, sync_open_task
 from .category import _get_active_owned_profile_id
 
 post_arguments = RequestParser(bundle_errors=True)
@@ -24,6 +26,7 @@ class Data(Resource):
         if not user_obj or profile_id is None:
             return {"message": "Benutzer oder Profil nicht gefunden"}, 404
 
+        sync_open_task(user_id)
         categories = db.session.query(category).filter_by(profileid=profile_id).all()
         category_map = {categ.id: categ.name for categ in categories}
 
@@ -75,24 +78,27 @@ class Data(Resource):
 
         # Pro Profil und Tag gibt es genau einen Eintrag (Primärschlüssel), unabhängig von der Kategorie.
         today = local_today()
+        lock_user(user_id)
+        ensure_untimed(user_id, profile_id, today)
         existing_data = db.session.query(data).filter_by(
             userid=user_id, profileid=profile_id, date=today
         ).first()
 
-        if existing_data is None:
-            new_data = data(
-                userid=user_id,
-                profileid=profile_id,
-                date=today,
-                categoryid=category_obj.id,
-                data=value
-            )
-            db.session.add(new_data)
-        elif existing_data.categoryid == category_obj.id or existing_data.data is None:
-            existing_data.categoryid = category_obj.id
-            existing_data.data = value
-        else:
+        if existing_data is not None and existing_data.data is not None \
+                and existing_data.categoryid != category_obj.id:
+            db.session.rollback()
             return {"message": "Für heute existiert bereits ein Eintrag in einer anderen Kategorie"}, 409
+
+        try:
+            set_day_total(user_id, profile_id, today, value)
+        except TaskError as error:
+            db.session.rollback()
+            return {"message": get_translation(error.key)}, 409
+        entry = db.session.query(data).filter_by(
+            userid=user_id, profileid=profile_id, date=today
+        ).first()
+        if entry is not None and entry.data is not None:
+            entry.categoryid = category_obj.id
 
         db.session.commit()
         return {}, 200

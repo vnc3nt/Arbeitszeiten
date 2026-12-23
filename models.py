@@ -40,8 +40,31 @@ class data(db.Model):
     date=db.Column(db.DATE, nullable=False, primary_key=True, default=local_today)
     categoryid=db.Column(db.BIGINT,ForeignKey("arbeitszeiten.category.id"), nullable=True, primary_key=False)
     profileid=db.Column(db.BIGINT, ForeignKey("arbeitszeiten.profiles.id"), nullable=False, primary_key=True)
-    data=db.Column(db.Numeric(5,2), nullable=True)
+    # Fünf Nachkommastellen, damit sich minutengenaue Zeiten nicht zu Rundungsfehlern summieren
+    data=db.Column(db.Numeric(8,5), nullable=True)
     maxhours=db.Column(db.Numeric(5,2), nullable=True)
+
+class tasks(db.Model):
+    """Aufgabenblock eines Tages; Bedeutung der Felder siehe utils/task_service.py."""
+    __tablename__ = 'tasks'
+    __table_args__ = (
+        db.Index('ix_tasks_profile_date', 'profileid', 'date'),
+        db.Index(
+            'uq_tasks_open_per_user', 'userid', unique=True,
+            postgresql_where=db.text('start_min IS NOT NULL AND end_min IS NULL'),
+        ),
+        {'schema': 'arbeitszeiten'},
+    )
+    id = db.Column(db.BIGINT, primary_key=True, autoincrement=True, nullable=False)
+    userid = db.Column(db.BIGINT, ForeignKey("arbeitszeiten.users.id"), nullable=False)
+    profileid = db.Column(db.BIGINT, ForeignKey("arbeitszeiten.profiles.id"), nullable=False)
+    date = db.Column(db.DATE, nullable=False)
+    title = db.Column(db.String(200), nullable=False, default='')
+    start_min = db.Column(db.Integer, nullable=True)
+    end_min = db.Column(db.Integer, nullable=True)
+    worked_min = db.Column(db.Integer, nullable=False, default=0)
+    running_since = db.Column(db.Integer, nullable=True)
+    paused_at = db.Column(db.Integer, nullable=True)
 
 class category(db.Model):
     __table_args__ = {'schema': 'arbeitszeiten'}

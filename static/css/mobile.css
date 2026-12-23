@@ -101,8 +101,6 @@
     bottom: 10rem;
 }
 
-
-
 /* Container zentrieren mit Flexbox */
 .container {
     display: flex;
@@ -202,12 +200,6 @@
     font-weight: bold;
 }
 
-/* Bereich "Heute" */
-.edit-section {
-    margin-top: 5.5rem;
-    text-align: center;
-}
-
 .day-selection {
     font-size: 1.2rem;
     font-weight: 600;
@@ -248,97 +240,6 @@
     cursor: pointer;
 }
 
-.edit-time-box {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0px;
-}
-
-.edit-btn {
-    background: #444;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 0;
-    font-size: 1.6rem;
-    font-weight: 600;
-    transition: background-color 0.2s ease, transform 0.2s ease;
-    margin: 0 0.5rem;
-    width: 4.5rem;
-    height: 4.5rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.edit-btn:hover {
-    background: #555;
-}
-
-.edit-btn:active {
-    background: #2a2a2a;
-    transform: translateY(0px);
-}
-
-.edit-time-value {
-    background: #222;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 2rem;
-    font-weight: bold;
-    font-family: inherit;
-    padding: 0.7rem 2rem;
-    width: 6rem;
-    height: 2.5rem;
-    top: 50%;
-    margin: 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: content-box;
-    cursor: pointer;
-    outline: none;
-    transition: background-color 0.2s ease;
-}
-
-.edit-time-value:hover {
-    background: #333;
-}
-
-.time-picker-container {
-    margin: 0 auto;
-    display: inline-flex;
-}
-
-.styled-time-picker {
-    background: #222 !important;
-    color: #fff !important;
-    border: none !important;
-    border-radius: 10px !important;
-    font-size: 2rem !important;
-    font-weight: bold !important;
-    font-family: inherit !important;
-    padding: 0.7rem 2rem !important;
-    width: 6rem !important;
-    height: 2.5rem !important;
-    margin: 0 auto !important;
-    max-width: none !important;
-    box-sizing: content-box !important;
-    text-align: center !important;
-    outline: none;
-}
-
-@media (max-width: 500px) {
-    .styled-time-picker {
-        font-size: 1.5rem !important;
-        padding: 0.5rem 1.2rem !important;
-        min-width: 80px !important;
-    }
-}
-
 /* Responsive Design für kleinere Mobile-Geräte */
 @media (max-width: 500px) {
     .top-cards {
@@ -364,10 +265,6 @@
         position: relative;
     }
 
-
-
-
-
     .styled-date-picker::-webkit-calendar-picker-indicator {
         opacity: 0;
         position: absolute;
@@ -376,22 +273,6 @@
         top: 0;
         left: 0;
         cursor: pointer;
-    }
-
-    .edit-time-value {
-        font-size: 1.5rem;
-        padding: 0.5rem 1.2rem;
-        min-width: 80px;
-    }
-
-    .edit-btn {
-        font-size: 0.95rem;
-        padding: 0.4rem 0.85rem;
-        transition: background-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .edit-btn:hover {
-        background: #555;
     }
 
     /* Hide bullet points in mobile profile menu */

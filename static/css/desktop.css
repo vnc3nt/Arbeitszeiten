@@ -175,16 +175,6 @@ body {
     font-weight: bold;
 }
 
-/* Edit-Bereich für Desktop */
-.edit-section {
-    margin-top: 1rem;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
-}
-
 .day-selection {
     font-size: 1.2rem;
     font-weight: 600;
@@ -223,96 +213,6 @@ body {
     top: 0;
     left: 0;
     cursor: pointer;
-}
-
-.edit-time-box {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-}
-
-.edit-btn {
-    background: #444;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 0; /* Kein riesiges Padding mehr, das Text abschneidet */
-    font-size: 1.8rem; /* Schöne Größe für + und - */
-    font-weight: 600;
-    transition: background-color 0.2s ease, transform 0.2s ease;
-    width: 6rem;
-    height: 4rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.edit-btn:hover {
-    background: #555;
-}
-
-.edit-btn:active {
-    background: #2a2a2a;
-    transform: translateY(0px);
-}
-
-.edit-time-value {
-    background: #222;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 1.8rem;
-    font-weight: bold;
-    font-family: inherit;
-    padding: 1rem 2.5rem;
-    width: 8rem;
-    height: 2rem;
-    margin: 0 0.5rem;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: content-box;
-    outline: none;
-}
-
-.edit-time-value:hover {
-    background: #333;
-}
-
-.time-picker-container {
-    margin: 0 0.5rem;
-    display: inline-flex;
-}
-
-.styled-time-picker {
-    background: #222 !important;
-    color: #fff !important;
-    border: none !important;
-    border-radius: 10px !important;
-    font-size: 1.8rem !important;
-    font-weight: bold !important;
-    font-family: inherit !important;
-    padding: 1rem 2.5rem !important;
-    width: 8rem !important;
-    height: 2rem !important;
-    margin: 0 !important;
-    max-width: none !important;
-    box-sizing: content-box !important;
-    text-align: center !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    outline: none;
-}
-
-/* Versteckt das kleine Uhr-Icon im Input, damit die Zahl perfekt mittig bleibt */
-.styled-time-picker::-webkit-calendar-picker-indicator {
-    display: none !important;
-    -webkit-appearance: none;
 }
 
 /* Scrollbar für Desktop */
@@ -560,11 +460,6 @@ body {
         grid-area: cards;
         gap: 5rem;
         margin-bottom: 0;
-    }
-    
-    .edit-section {
-        grid-area: edit;
-        margin-top: 0;
     }
 }
 

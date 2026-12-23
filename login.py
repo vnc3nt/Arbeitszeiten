@@ -5,7 +5,7 @@ from functools import wraps
 from time import time
 from flask import jsonify, session, redirect, request
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import category, db, data, users, profiles, token, update_expire_time
+from models import category, db, data, users, profiles, tasks, token, update_expire_time
 from constants import USERID, TOKEN, PROFILEID, USERNAME_REGEX
 
 
@@ -77,6 +77,7 @@ def delete_user_data(id: int):
         if os.path.commonpath([base_dir, image_path]) == base_dir and os.path.exists(image_path):
             os.remove(image_path)
 
+    tasks.query.filter_by(userid=id).delete()
     data.query.filter_by(userid=id).delete()
     token.query.filter_by(userid=id).delete()
     category.query.filter_by(userid=id).delete()

@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 from flask import Blueprint, current_app, flash, get_flashed_messages, render_template, redirect, request, session, url_for, jsonify, send_file
 from sqlalchemy import func
 from werkzeug.utils import secure_filename
-from models import db, users, profiles, data, category
+from models import db, users, profiles, data, category, tasks
 from constants import USERID, PROFILEID
 from extensions import limiter
 from login import _get_valid_token, validTokenChecker
@@ -19,6 +19,7 @@ from utils.session_helpers import (
     get_current_language, SUPPORTED_THEMES,
 )
 from utils.profile_images import get_profile_image_url, save_profile_image, reset_profile_image
+from utils.task_service import sync_open_task, tasks_by_day
 from utils.formatting import local_today
 
 profile_bp = Blueprint('profile', __name__)
@@ -240,6 +241,7 @@ def manage_profile():
                 return jsonify(error=message), 400
         else:
             was_active = session.get(PROFILEID) == prof.id
+            db.session.query(tasks).filter_by(profileid=prof.id).delete()
             db.session.query(data).filter_by(profileid=prof.id).delete()
             db.session.query(category).filter_by(profileid=prof.id).delete()
             db.session.delete(prof)
@@ -293,6 +295,8 @@ def export_data():
     profile_names = [p.name for p in user_profiles]
     current_lang = get_current_language()
 
+    sync_open_task(current_user_id)
+    day_tasks = tasks_by_day([p.id for p in user_profiles])
     entries_query = db.session.query(data).filter(
         data.profileid.in_([p.id for p in user_profiles]),
         data.data.isnot(None),
@@ -308,11 +312,13 @@ def export_data():
             grouped_months[key] = []
             month_totals[key] = Decimal('0')
 
-        grouped_months[key].append({
-            'date': entry.date,
-            'hours': entry.data,
-            'profile_name': profile_id_to_name.get(entry.profileid, '')
-        })
+        # Tage ohne Blöcke (von vor den Aufgaben) bleiben eine Zeile mit der Tagessumme.
+        for task in day_tasks.get((entry.profileid, entry.date)) or [{'hours': entry.data}]:
+            grouped_months[key].append({
+                'date': entry.date,
+                'profile_name': profile_id_to_name.get(entry.profileid, ''),
+                **task
+            })
         month_totals[key] += (entry.data or Decimal('0'))
 
     if not grouped_months:
