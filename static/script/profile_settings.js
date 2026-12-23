@@ -28,7 +28,7 @@ function closeProfileMenuAnimated() {
 document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("pointerdown", (e) => {
         const details = document.getElementById("profile-menu-btn");
-        if (details && details.open && !details.contains(e.target)) {
+        if (details && details.open && !e.target.closest("#profile-menu, #profile-menu-btn summary")) {
             closeProfileMenuAnimated();
         }
     });
@@ -106,7 +106,6 @@ window.addEventListener("DOMContentLoaded", () => {
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
     const list = manageProfilesDialog.querySelector(".manage-profiles-list");
 
-    let draggedRow = null;
     let initialOrderIds = [];
 
     const getOrderIds = () => {
@@ -157,14 +156,106 @@ window.addEventListener("DOMContentLoaded", () => {
             }
         } catch (err) {
             console.error(err);
+            restoreOrder();
             showMessage(err.message || "Reihenfolge konnte nicht gespeichert werden");
         }
     };
 
-    const clearDragStyles = () => {
-        if (!list) return;
-        list.querySelectorAll(".profile-management-row").forEach(r => {
-            r.classList.remove("is-dragging", "drag-over-top", "drag-over-bottom");
+    const restoreOrder = () => {
+        initialOrderIds.forEach(id => {
+            const row = list.querySelector(`.profile-management-row[data-profile-id="${id}"]`);
+            if (row) list.append(row);
+        });
+    };
+
+    // Verschiebt eine Zeile im DOM und lässt sie sichtbar an die neue Stelle gleiten
+    const slideRow = (row, move) => {
+        const before = row.getBoundingClientRect().top;
+        row.style.transition = "none";
+        row.style.transform = "";
+        move();
+        row.style.transform = `translateY(${before - row.getBoundingClientRect().top}px)`;
+        row.getBoundingClientRect();
+        row.style.transition = "";
+        row.style.transform = "";
+    };
+
+    // Reihenfolge ändern: Die Zeile hängt am Finger, die anderen rücken sofort zur Seite.
+    // Loslassen speichert. Bewegt werden immer die Nachbarn, denn die gezogene Zeile
+    // würde beim Umhängen im DOM den Zeiger verlieren.
+    const bindDragHandle = (row, handle) => {
+        const SCROLL_ZONE = 40;
+        const SCROLL_STEP = 6;
+        let drag = null;
+
+        const follow = () => {
+            const rows = list.querySelectorAll(".profile-management-row");
+            const last = rows[rows.length - 1];
+            const wanted = drag.startTop + (drag.pointerY + list.scrollTop) - drag.startY;
+            const top = Math.min(Math.max(wanted, rows[0].offsetTop), last.offsetTop + last.offsetHeight - row.offsetHeight);
+
+            let next = row.nextElementSibling;
+            while (next && top + row.offsetHeight > next.offsetTop + next.offsetHeight / 2) {
+                const neighbour = next;
+                slideRow(neighbour, () => row.before(neighbour));
+                next = row.nextElementSibling;
+            }
+            let previous = row.previousElementSibling;
+            while (previous && top < previous.offsetTop + previous.offsetHeight / 2) {
+                const neighbour = previous;
+                slideRow(neighbour, () => row.after(neighbour));
+                previous = row.previousElementSibling;
+            }
+            row.style.transform = `translateY(${top - row.offsetTop}px)`;
+        };
+
+        // Lange Listen scrollen mit, solange der Finger am Rand liegt
+        const autoScroll = () => {
+            if (!drag) return;
+            const box = list.getBoundingClientRect();
+            const before = list.scrollTop;
+            if (drag.pointerY < box.top + SCROLL_ZONE) list.scrollTop -= SCROLL_STEP;
+            else if (drag.pointerY > box.bottom - SCROLL_ZONE) list.scrollTop += SCROLL_STEP;
+            if (list.scrollTop !== before) follow();
+            drag.frame = requestAnimationFrame(autoScroll);
+        };
+
+        const finish = (save) => {
+            if (!drag) return;
+            cancelAnimationFrame(drag.frame);
+            drag = null;
+            row.classList.remove("is-held");
+            row.getBoundingClientRect();
+            row.style.transform = "";
+            setTimeout(() => row.classList.remove("is-dragging"), 200);
+            if (save) saveOrder();
+            else restoreOrder();
+        };
+
+        handle.addEventListener("pointerdown", (e) => {
+            if (drag || (e.pointerType === "mouse" && e.button !== 0)) return;
+            e.preventDefault();
+            handle.setPointerCapture(e.pointerId);
+            initialOrderIds = getOrderIds();
+            drag = {
+                id: e.pointerId,
+                pointerY: e.clientY,
+                startY: e.clientY + list.scrollTop,
+                startTop: row.offsetTop,
+            };
+            row.classList.add("is-dragging", "is-held");
+            drag.frame = requestAnimationFrame(autoScroll);
+        });
+        handle.addEventListener("pointermove", (e) => {
+            if (!drag || e.pointerId !== drag.id) return;
+            drag.pointerY = e.clientY;
+            follow();
+        });
+        handle.addEventListener("pointerup", (e) => {
+            if (drag && e.pointerId === drag.id) finish(true);
+        });
+        handle.addEventListener("pointercancel", (e) => {
+            if (drag && e.pointerId === drag.id) finish(false);
         });
     };
 
@@ -376,84 +467,10 @@ window.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        // 4. Drag & Drop handles
+        // 4. Reihenfolge ändern
         const handle = row.querySelector(".drag-handle");
-        if (handle) {
-            handle.addEventListener("mouseenter", () => {
-                row.setAttribute("draggable", "true");
-            });
-            handle.addEventListener("mouseleave", () => {
-                if (!draggedRow) {
-                    row.removeAttribute("draggable");
-                }
-            });
-
-            row.addEventListener("dragstart", (e) => {
-                draggedRow = row;
-                initialOrderIds = getOrderIds();
-                row.classList.add("is-dragging");
-                e.dataTransfer.effectAllowed = "move";
-                e.dataTransfer.setData("text/plain", row.getAttribute("data-profile-id"));
-            });
-
-            row.addEventListener("dragend", () => {
-                row.removeAttribute("draggable");
-                draggedRow = null;
-                clearDragStyles();
-            });
-
-            // Touch support
-            handle.addEventListener("touchstart", (e) => {
-                touchDraggedRow = row;
-                initialOrderIds = getOrderIds();
-                row.classList.add("is-dragging");
-            }, { passive: true });
-
-            handle.addEventListener("touchmove", (e) => {
-                if (!touchDraggedRow) return;
-                e.preventDefault();
-                const touch = e.touches[0];
-                const elementUnderPoint = document.elementFromPoint(touch.clientX, touch.clientY);
-                const targetRow = elementUnderPoint?.closest(".profile-management-row");
-
-                list.querySelectorAll(".profile-management-row").forEach(r => {
-                    r.classList.remove("drag-over-top", "drag-over-bottom");
-                });
-
-                if (targetRow && targetRow !== touchDraggedRow) {
-                    const rect = targetRow.getBoundingClientRect();
-                    const isTopHalf = (touch.clientY - rect.top) < (rect.height / 2);
-                    if (isTopHalf) {
-                        targetRow.classList.add("drag-over-top");
-                    } else {
-                        targetRow.classList.add("drag-over-bottom");
-                    }
-                }
-            }, { passive: false });
-
-            handle.addEventListener("touchend", async () => {
-                if (!touchDraggedRow) return;
-                const rowWithOver = list.querySelector(".drag-over-top, .drag-over-bottom");
-                if (rowWithOver) {
-                    if (rowWithOver.classList.contains("drag-over-top")) {
-                        list.insertBefore(touchDraggedRow, rowWithOver);
-                    } else {
-                        list.insertBefore(touchDraggedRow, rowWithOver.nextSibling);
-                    }
-                }
-                clearDragStyles();
-                touchDraggedRow = null;
-                await saveOrder();
-            });
-
-            handle.addEventListener("touchcancel", () => {
-                clearDragStyles();
-                touchDraggedRow = null;
-            });
-        }
+        if (handle) bindDragHandle(row, handle);
     };
-
-    let touchDraggedRow = null;
 
     manageProfilesDialog.querySelectorAll(".profile-management-row").forEach(row => {
         bindProfileRowEvents(row);
@@ -461,59 +478,6 @@ window.addEventListener("DOMContentLoaded", () => {
 
     if (list) {
         initialOrderIds = getOrderIds();
-
-        list.addEventListener("dragover", (e) => {
-            e.preventDefault();
-            if (!draggedRow) return;
-            e.dataTransfer.dropEffect = "move";
-
-            const targetRow = e.target.closest(".profile-management-row");
-            if (!targetRow || targetRow === draggedRow) return;
-
-            const rect = targetRow.getBoundingClientRect();
-            const isTopHalf = (e.clientY - rect.top) < (rect.height / 2);
-
-            list.querySelectorAll(".profile-management-row").forEach(r => {
-                if (r !== targetRow) {
-                    r.classList.remove("drag-over-top", "drag-over-bottom");
-                }
-            });
-
-            if (isTopHalf) {
-                targetRow.classList.add("drag-over-top");
-                targetRow.classList.remove("drag-over-bottom");
-            } else {
-                targetRow.classList.add("drag-over-bottom");
-                targetRow.classList.remove("drag-over-top");
-            }
-        });
-
-        list.addEventListener("dragleave", (e) => {
-            if (!list.contains(e.relatedTarget)) {
-                clearDragStyles();
-            }
-        });
-
-        list.addEventListener("drop", async (e) => {
-            e.preventDefault();
-            if (!draggedRow) return;
-
-            const targetRow = e.target.closest(".profile-management-row");
-            if (targetRow && targetRow !== draggedRow) {
-                const rect = targetRow.getBoundingClientRect();
-                const isTopHalf = (e.clientY - rect.top) < (rect.height / 2);
-
-                if (isTopHalf) {
-                    list.insertBefore(draggedRow, targetRow);
-                } else {
-                    list.insertBefore(draggedRow, targetRow.nextSibling);
-                }
-            }
-
-            clearDragStyles();
-            draggedRow = null;
-            await saveOrder();
-        });
     }
 
     // 5. Add new profile row directly inline

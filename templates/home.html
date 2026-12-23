@@ -168,9 +168,6 @@
     <div class="dialog-header">
       <h2 id="overview-title">{{ t('home.overview_title') }}</h2>
     </div>
-    <button type="button" class="btn btn-icon dialog-close" onclick="closeOverviewModal()" aria-label="{{ t('common.close') }}">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
     <div class="overview-body">
       {% if overview_data %}
         {% for year in overview_data.keys()|sort(reverse=True) %}
@@ -206,6 +203,9 @@
       {% else %}
         <div class="overview-loading">{{ t('home.overview_loading') }}</div>
       {% endif %}
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" onclick="closeOverviewModal()">{{ t('common.close') }}</button>
     </div>
   </div>
 </div>
