@@ -9,6 +9,7 @@
   box-sizing: border-box;
   padding: 0 1.2rem;
   margin: 0 auto;
+  position: relative;
 }
 
 html.light-mode .tasks {
@@ -141,8 +142,13 @@ html.light-mode .tasks {
   position: relative;
 }
 
-.task-blocks:empty {
-  display: none;
+/* Leerer Tag: dieselbe Höhe wie mit Blöcken, damit darüber nichts springt */
+.task-blocks:empty::before {
+  content: "";
+  flex: 1;
+  height: 3rem;
+  border-radius: 9px;
+  background: var(--task-surface);
 }
 
 .task-blocks::-webkit-scrollbar {
@@ -203,6 +209,20 @@ html.light-mode .tasks {
   content: "";
   position: absolute;
   inset: 0 calc(-1 * var(--hit-right, 0px)) 0 calc(-1 * var(--hit-left, 0px));
+}
+
+/* Karte und Platzhalter liegen übereinander und sind dadurch immer gleich groß */
+.task-panel {
+  display: grid;
+}
+
+.task-panel > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.task-card.is-empty {
+  visibility: hidden;
 }
 
 /* Karte der ausgewählten Aufgabe */
@@ -359,11 +379,23 @@ html.light-mode .tasks {
 }
 
 .task-empty {
-  margin: 2.5rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0.9rem;
+  border-radius: 14px;
+  background: var(--task-surface);
 }
 
+/* Außerhalb des Flusses, damit der Hinweis das Layout nicht verschiebt */
 .task-elsewhere {
-  margin: 0.9rem 0 0;
+  position: absolute;
+  top: 100%;
+  left: 1.2rem;
+  right: 1.2rem;
+  margin: 0;
+  padding: 0.6rem 0;
 }
 
 /* Immer an derselben Stelle am unteren Bildschirmrand, unabhängig vom Inhalt darüber */

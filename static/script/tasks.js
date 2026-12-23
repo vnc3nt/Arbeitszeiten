@@ -444,7 +444,7 @@ const TaskUI = (() => {
 
     function renderCard() {
         const task = draft || selectedTask();
-        el.card.hidden = !task;
+        el.card.classList.toggle('is-empty', !task);
         el.empty.hidden = !!task;
         el.empty.textContent = isToday() ? t('empty_today') : t('empty_day');
         if (!task) return;
