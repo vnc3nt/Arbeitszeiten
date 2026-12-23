@@ -143,16 +143,18 @@
   --radius-list-item: calc(var(--radius-list) - var(--pad-row) - var(--border-width));
 
   /* --- Seitenrand und Overlays am Handy -------------------------------------
-     Overlays liegen unten, aber mit Abstand zum Bildschirmrand (--sheet-gap).
-     Seitlich ragen sie so weit über die Hauptaktionen hinaus, dass ihre Buttons
-     ungefähr auf deren Kante liegen. */
+     Overlays liegen unten über den Hauptaktionen. Sie ragen genau so weit über
+     den Button hinaus, dass beide Rundungen konzentrisch sind.
+     Fenster haben keinen Schließen-Button: Griff oben, Wegwischen, Klick daneben. */
   --page-side: 1.4rem;
   --sheet-overhang: calc(var(--radius-card) - var(--h-action) / 2);
   --sheet-side: calc(var(--page-side) - var(--sheet-overhang));
-  --sheet-gap: min(7rem, 18dvh);              /* Mindestabstand der Fenster zum unteren Bildschirmrand, etwa eine Daumenbreite */
+  --handle-width: 2.4rem;                     /* Griff zum Wegwischen */
+  --handle-height: 0.3rem;
 
   /* --- Bewegung ------------------------------------------------------------ */
   --motion: 0.2s ease-out;
+  --motion-sheet: 0.32s cubic-bezier(0.32, 0.72, 0, 1); /* Fenster hinein, hinaus, zurückfedern */
   --press-scale: 0.97;
 
   /* --- Sonstiges ----------------------------------------------------------- */

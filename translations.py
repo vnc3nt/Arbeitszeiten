@@ -24,7 +24,6 @@ MONTH_NAMES = {
 TRANSLATIONS = {
     'de': {
         # Common
-        'common.ok': 'OK',
         'common.cancel': 'Abbrechen',
         'common.save': 'Speichern',
         'common.close': 'Schließen',
@@ -76,7 +75,7 @@ TRANSLATIONS = {
         'task.begin': 'Starten',
         'task.pause': 'Pause',
         'task.resume': 'Weiter',
-        'task.next': 'Nächste',
+        'task.next': 'Nächste Aufgabe',
         'task.add': 'Nachtragen',
         'task.insert': 'Eintragen',
         'task.insert_here': 'Aufgabe einfügen',
@@ -90,7 +89,6 @@ TRANSLATIONS = {
         'task.delete_text': 'Die Zeit wird vom Tag abgezogen.',
         'task.stale_title': 'Pause vergessen?',
         'task.stale_text': '„{title}“ läuft noch seit {date}, {time} Uhr. Wann hast du aufgehört?',
-        'task.later': 'Später',
         'task.error.generic': 'Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.',
         'task.error.overlap': 'Zu dieser Zeit gibt es schon eine Aufgabe.',
         'task.error.range': 'Das Ende muss nach dem Start liegen.',
@@ -216,7 +214,6 @@ TRANSLATIONS = {
     },
     'en': {
         # Common
-        'common.ok': 'OK',
         'common.cancel': 'Cancel',
         'common.save': 'Save',
         'common.close': 'Close',
@@ -268,7 +265,7 @@ TRANSLATIONS = {
         'task.begin': 'Start',
         'task.pause': 'Pause',
         'task.resume': 'Resume',
-        'task.next': 'Next',
+        'task.next': 'Next task',
         'task.add': 'Add entry',
         'task.insert': 'Add',
         'task.insert_here': 'Insert task',
@@ -282,7 +279,6 @@ TRANSLATIONS = {
         'task.delete_text': 'Its time is subtracted from the day.',
         'task.stale_title': 'Forgot to pause?',
         'task.stale_text': '“{title}” has been running since {date}, {time}. When did you stop?',
-        'task.later': 'Later',
         'task.error.generic': 'The change could not be saved. Please try again.',
         'task.error.overlap': 'There is already a task at this time.',
         'task.error.range': 'The end must be after the start.',

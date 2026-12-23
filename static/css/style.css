@@ -8,8 +8,7 @@
   --header-side: 1rem;
   --actions-bottom: max(var(--page-side), env(safe-area-inset-bottom, 0px));
   --keyboard: 0px; /* setzt dialogs.js, solange die Bildschirmtastatur offen ist */
-  /* Über der Tastatur genügt der seitliche Abstand */
-  --sheet-bottom: max(var(--sheet-gap), calc(var(--keyboard) + var(--sheet-side)));
+  --sheet-bottom: calc(var(--actions-bottom) - var(--sheet-overhang) + var(--keyboard));
 }
 
 *,
@@ -334,22 +333,19 @@ button:disabled {
   color: var(--danger-text);
 }
 
-/* ---------- Dialoge (gleiches Aussehen für <dialog> und .modal) ---------- */
-
-.modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  background: var(--backdrop);
-  backdrop-filter: var(--blur-backdrop);
-  -webkit-backdrop-filter: var(--blur-backdrop);
-}
+/* ---------- Dialoge ---------- */
 
 dialog::backdrop {
   background: var(--backdrop);
   backdrop-filter: var(--blur-backdrop);
   -webkit-backdrop-filter: var(--blur-backdrop);
+  opacity: calc(1 - var(--swiped, 0));
+  animation: fade-in var(--motion-sheet);
+}
+
+.dialog.closing::backdrop,
+.profile:has(details[open] .closing)::before {
+  animation: fade-out var(--motion-sheet) forwards;
 }
 
 .dialog {
@@ -367,18 +363,79 @@ dialog::backdrop {
   background: var(--surface-overlay);
   color: var(--text);
   box-shadow: var(--shadow-overlay);
-  animation: dialog-appear var(--motion);
+  transition: transform var(--motion-sheet);
+  animation: dialog-in var(--motion-sheet);
+}
+
+.dialog.closing {
+  animation: dialog-out var(--motion) forwards;
+}
+
+.dialog.is-swiping,
+#profile-menu.is-swiping {
+  transition: none;
 }
 
 .dialog:focus {
   outline: none;
 }
 
-@keyframes dialog-appear {
+@keyframes dialog-in {
   from {
     opacity: 0;
     transform: translateY(1rem) scale(0.97);
   }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.97);
+  }
+}
+
+/* Am Handy fahren Fenster vom unteren Bildschirmrand herein und wieder hinaus */
+@keyframes sheet-in {
+  from {
+    transform: translateY(calc(100% + var(--sheet-bottom)));
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(calc(100% + var(--sheet-bottom)));
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Griff: zeigt, dass sich das Fenster nach unten wegwischen lässt */
+.sheet-handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 100%;
+  height: var(--pad-card);
+  margin-top: calc(-1 * var(--space-3));
+  cursor: grab;
+}
+
+.sheet-handle::before {
+  content: "";
+  width: var(--handle-width);
+  height: var(--handle-height);
+  border-radius: var(--radius-pill);
+  background: var(--border-color-hover);
 }
 
 .dialog-header {
@@ -506,16 +563,26 @@ dialog::backdrop {
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
   touch-action: pan-y;
-  transition: opacity var(--motion), transform var(--motion);
+  transition: transform var(--motion-sheet);
+}
+
+#profile-menu .sheet-handle {
+  display: none;
 }
 
 .profile details[open] #profile-menu {
   animation: menu-appear var(--motion);
 }
 
-#profile-menu.closing {
-  opacity: 0;
-  transform: translateY(-0.6rem);
+.profile details[open] #profile-menu.closing {
+  animation: menu-disappear var(--motion) forwards;
+}
+
+@keyframes menu-disappear {
+  to {
+    opacity: 0;
+    transform: translateY(-0.6rem);
+  }
 }
 
 @keyframes menu-appear {
@@ -1063,6 +1130,20 @@ dialog::backdrop {
     margin: 0 auto;
   }
 
+  .dialog,
+  .profile details[open] #profile-menu {
+    animation: sheet-in var(--motion-sheet);
+  }
+
+  .dialog.closing,
+  .profile details[open] #profile-menu.closing {
+    animation: sheet-out var(--motion-sheet) forwards;
+  }
+
+  #profile-menu .sheet-handle {
+    display: grid;
+  }
+
   /* Das Menü dunkelt die Seite genauso ab wie die Dialoge */
   .profile:has(details[open])::before {
     content: "";
@@ -1072,30 +1153,8 @@ dialog::backdrop {
     background: var(--backdrop);
     backdrop-filter: var(--blur-backdrop);
     -webkit-backdrop-filter: var(--blur-backdrop);
-  }
-
-  #profile-menu.closing {
-    transform: translateY(100%);
-  }
-
-  @keyframes menu-appear {
-    from {
-      opacity: 0;
-      transform: translateY(100%);
-    }
-  }
-}
-
-/* Sehr schmale Handys: Text statt Symbol im Umschalter */
-@media (max-width: 359px) {
-  .segments svg {
-    display: none;
-  }
-}
-
-@media (min-width: 766px) and (max-width: 1099px) {
-  .profile-content {
-    padding-top: 7.5rem;
+    opacity: calc(1 - var(--swiped, 0));
+    animation: fade-in var(--motion-sheet);
   }
 }
 

@@ -34,7 +34,7 @@
         {% endif %}
         {% endblock title %}
     </head>
-    <body data-ok="{{ t('common.ok') }}" data-cancel="{{ t('common.cancel') }}" data-delete="{{ t('common.delete') }}" class="{% block body_class %}{% endblock %}">
+    <body data-close="{{ t('common.close') }}" data-delete="{{ t('common.delete') }}" class="{% block body_class %}{% endblock %}">
         <div id="content">
             <main id="home-content" class="{% block main_class %}{% endblock %}">
                 {% block content required %}

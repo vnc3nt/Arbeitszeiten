@@ -470,6 +470,12 @@ button.task-gap::before {
   height: var(--h-action);
 }
 
+.task-action.is-round {
+  flex: none;
+  width: var(--h-action);
+  padding: 0;
+}
+
 @media (hover: hover) {
   .task-delete:hover {
     color: var(--text);
@@ -478,7 +484,7 @@ button.task-gap::before {
 
 /* ---------- Übersicht ---------- */
 
-.dialog.overview {
+.dialog.overview[open] {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -593,11 +599,11 @@ button.task-gap::before {
 .action-error-banner {
   display: none;
   position: fixed;
-  top: var(--header-top);
-  left: 50%;
+  inset: var(--header-top) auto auto 50%;
   z-index: 9999;
   width: max-content;
   max-width: min(92vw, 38rem);
+  margin: 0;
   border: var(--border-danger);
   background: var(--surface-overlay);
   color: var(--text);

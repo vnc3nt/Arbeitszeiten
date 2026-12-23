@@ -345,6 +345,7 @@ def serialize_task(task):
         "duration": live_duration(task),
         "running": task.running_since is not None,
         "paused": task.paused_at is not None,
+        "paused_at": task.paused_at,
     }
 
 
@@ -355,7 +356,7 @@ def build_task_state(user_id, profile_id, day, day_hours):
         # Alter Eintrag: erst beim Bearbeiten wird daraus ein gespeicherter Block (id 0).
         day_tasks = [{
             "id": 0, "title": "", "start": None, "end": None,
-            "duration": _to_minutes(day_hours), "running": False, "paused": False,
+            "duration": _to_minutes(day_hours), "running": False, "paused": False, "paused_at": None,
         }]
 
     now = formatting.local_now()

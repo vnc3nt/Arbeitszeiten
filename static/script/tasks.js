@@ -6,7 +6,6 @@ const TaskUI = (() => {
     const ICONS = {
         play: '<path d="M7 4v16l13-8z"/>',
         pause: '<path d="M8 5v14M16 5v14"/>',
-        next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
         plus: '<path d="M12 5v14M5 12h14"/>',
         check: '<path d="M5 12l5 5L20 7"/>'
     };
@@ -20,7 +19,7 @@ const TaskUI = (() => {
     let queue = Promise.resolve();
     let titleTimer = null;
     let lastMinute = null;
-    let dismissedStaleId = null;
+    let askedStaleId = null;
     let focusedEndMinute = null;
 
     const t = (key) => texts[`task.${key}`] || key;
@@ -50,6 +49,12 @@ const TaskUI = (() => {
         if (!isToday()) return task.start + task.duration;
         const next = state.tasks.filter((o) => o !== task && o.start !== null && o.start >= task.start);
         return Math.max(task.start, Math.min(nowMinute(), DAY, ...next.map((o) => o.start)));
+    }
+
+    // Angezeigtes Ende: bei einer pausierten Aufgabe der Zeitpunkt der Pause
+    function shownEndOf(task) {
+        if (!task.paused || !isToday()) return endOf(task);
+        return Math.min(endOf(task), Math.max(task.paused_at, task.start + task.duration));
     }
 
     function durationOf(task) {
@@ -164,8 +169,9 @@ const TaskUI = (() => {
         }
         const task = selectedTask();
         const ignored = value === null || !task || value === task[field]
+            || (field === 'end' && task.paused && value === shownEndOf(task))
             // iOS trägt beim Öffnen eines leeren Feldes die aktuelle Zeit ein.
-            || (field === 'end' && isOpen(task) && value === focusedEndMinute);
+            || (field === 'end' && task.running && value === focusedEndMinute);
         if (ignored) {
             render();
             return;
@@ -284,7 +290,7 @@ const TaskUI = (() => {
         const open = openTask();
         if (!open && !timedTasks().length) return [['begin', t('begin'), 'play', true]];
         const first = open && open.running ? ['pause', t('pause'), 'pause'] : ['resume', t('resume'), 'play'];
-        return [first, ['next', t('next'), 'next', true]];
+        return [first, ['next', t('next'), 'plus', true, true]];
     }
 
     // Buttons, die gerade nichts bewirken würden
@@ -312,15 +318,18 @@ const TaskUI = (() => {
             return;
         }
         el.actions.dataset.key = key;
-        el.actions.replaceChildren(...buttons.map(([action, label, iconName, primary]) => {
+        el.actions.replaceChildren(...buttons.map(([action, label, iconName, primary, round]) => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = `btn task-action${primary ? ' btn-primary' : ''}`;
+            button.className = `btn task-action${primary ? ' btn-primary' : ''}${round ? ' is-round' : ''}`;
             button.dataset.action = action;
             button.innerHTML = iconName ? icon(iconName) : '';
-            button.append(label);
+            if (round) button.setAttribute('aria-label', label);
+            else button.append(label);
             button.addEventListener('click', () => {
                 commitTitle();
+                // iOS lässt den Fokus im Zeitfeld; das Ende würde dann nicht aktualisiert
+                [el.start, el.end].forEach((input) => input.blur());
                 ACTIONS[action]();
             });
             return button;
@@ -331,7 +340,7 @@ const TaskUI = (() => {
     function describe(task) {
         const time = task.start === null
             ? t('untimed')
-            : `${clock(task.start)} ${t('to')} ${isOpen(task) ? t('now') : clock(task.end)}`;
+            : `${clock(task.start)} ${t('to')} ${isOpen(task) && !task.paused ? t('now') : clock(shownEndOf(task))}`;
         const status = task.running ? `, ${t('running')}` : task.paused ? `, ${t('paused')}` : '';
         return `${task.title || t('untitled')}, ${time}${status}`;
     }
@@ -340,7 +349,7 @@ const TaskUI = (() => {
         const block = document.createElement('button');
         block.type = 'button';
         block.className = 'task-block';
-        const width = task.start === null ? task.duration : endOf(task) - task.start;
+        const width = task.start === null ? task.duration : shownEndOf(task) - task.start;
         block.style.flexGrow = String(Math.max(width, 1));
         const selected = !draft && task.id === selectedId;
         block.classList.toggle('is-open', isOpen(task) && isToday());
@@ -375,7 +384,7 @@ const TaskUI = (() => {
     function renderBlocks() {
         const key = JSON.stringify([
             state.selected_date, selectedId, draft && [draft.start, draft.end],
-            state.tasks.map((task) => [task.id, task.title, task.start, isOpen(task) ? nowMinute() : task.end,
+            state.tasks.map((task) => [task.id, task.title, task.start, task.running ? nowMinute() : shownEndOf(task),
                 task.running, task.paused, task.start === null && task.duration])
         ]);
         if (el.blocks.dataset.key === key) return;
@@ -460,7 +469,7 @@ const TaskUI = (() => {
         const untimed = !draft && task.start === null;
         const stale = !draft && isOpen(task) && !isToday();
         setTimeField(el.start, task.start, '–', untimed || stale);
-        setTimeField(el.end, task.end, active ? t('now') : '–', untimed || stale);
+        setTimeField(el.end, !draft && active && task.paused ? shownEndOf(task) : task.end, active ? t('now') : '–', untimed || stale);
 
         const value = draft ? draft.duration : durationOf(task);
         const limit = draft ? draftSpan() : maxDuration(task);
@@ -507,23 +516,21 @@ const TaskUI = (() => {
 
     // --- Dialoge ---
 
-    function showStaleDialog(force = false) {
+    // Fragt je vergessener Aufgabe nur einmal; nach dem Wegwischen erst beim nächsten Laden wieder
+    function showStaleDialog() {
         const stale = state.stale_task;
-        const visible = !!stale && (force || dismissedStaleId !== stale.id);
-        if (visible && el.staleDialog.style.display !== 'block') {
-            el.staleText.textContent = t('stale_text')
-                .replace('{title}', () => stale.title || t('untitled'))
-                .replace('{date}', formatGermanDate(stale.date))
-                .replace('{time}', clock(stale.start));
-            el.staleEnd.value = '';
+        if (!stale) {
+            el.staleDialog.close();
+            return;
         }
-        el.staleDialog.style.display = visible ? 'block' : 'none';
-    }
-
-    function closeDialogs() {
-        el.deleteDialog.style.display = 'none';
-        if (state.stale_task) dismissedStaleId = state.stale_task.id;
-        el.staleDialog.style.display = 'none';
+        if (el.staleDialog.open || askedStaleId === stale.id) return;
+        askedStaleId = stale.id;
+        el.staleText.textContent = t('stale_text')
+            .replace('{title}', () => stale.title || t('untitled'))
+            .replace('{date}', formatGermanDate(stale.date))
+            .replace('{time}', clock(stale.start));
+        el.staleEnd.value = '';
+        el.staleDialog.showModal();
     }
 
     function init() {
@@ -574,10 +581,10 @@ const TaskUI = (() => {
             if (event.key === 'Escape') closeDurationInput(false);
         });
 
-        el.remove.addEventListener('click', () => { el.deleteDialog.style.display = 'block'; });
+        el.remove.addEventListener('click', () => { el.deleteDialog.showModal(); });
         byId('task-delete-confirm').addEventListener('click', () => {
             const task = selectedTask();
-            closeDialogs();
+            el.deleteDialog.close();
             if (!task) return;
             window.clearTimeout(titleTimer);
             el.title.value = task.title;
@@ -587,14 +594,6 @@ const TaskUI = (() => {
             event.preventDefault();
             if (!state.stale_task || !el.staleEnd.value) return;
             post('finish_stale', { task_id: state.stale_task.id, end: el.staleEnd.value.slice(0, 5) });
-        });
-        document.querySelectorAll('[data-close-task-dialog]').forEach((node) => {
-            node.addEventListener('click', closeDialogs);
-        });
-        [el.deleteDialog, el.staleDialog].forEach((dialog) => {
-            dialog.addEventListener('click', (event) => {
-                if (event.target === dialog) closeDialogs();
-            });
         });
 
         // Titel nicht verlieren, wenn die App während des Tippens geschlossen wird

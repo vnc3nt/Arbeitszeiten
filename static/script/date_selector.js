@@ -143,6 +143,11 @@ function showActionError(message) {
     banner.textContent = message;
     banner.classList.add('is-visible');
     banner.style.display = 'block';
+    // Als Popover liegt die Meldung auch über einem offenen Fenster
+    if (banner.showPopover) {
+        banner.hidePopover();
+        banner.showPopover();
+    }
 
     actionErrorTimer = window.setTimeout(() => {
         banner.classList.remove('is-visible');
@@ -467,22 +472,19 @@ function openMaxHoursModal() {
     const input = document.getElementById('maxHoursInput');
     
     if (modal && input) {
-        modal.style.display = 'block';
+        modal.showModal();
         input.focus();
     }
 }
 
 function closeMaxHoursModal() {
-    const modal = document.getElementById('maxHoursModal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
+    document.getElementById('maxHoursModal')?.close();
 }
 
 function openOverviewModal() {
     const modal = document.getElementById('overviewModal');
     if (modal) {
-        modal.style.display = 'block';
+        modal.showModal();
 
         const currentDate = getSelectedDateValue();
         const cachedOverview = overviewCache.get(currentDate);
@@ -527,26 +529,5 @@ function openOverviewModal() {
 }
 
 function closeOverviewModal() {
-    const modal = document.getElementById('overviewModal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
+    document.getElementById('overviewModal')?.close();
 }
-
-// Close modal when clicking or touching outside
-function handleModalClose(event) {
-    const maxHoursModal = document.getElementById('maxHoursModal');
-    const overviewModal = document.getElementById('overviewModal');
-    
-    if (maxHoursModal && event.target === maxHoursModal) {
-        closeMaxHoursModal();
-    }
-    
-    if (overviewModal && event.target === overviewModal) {
-        closeOverviewModal();
-    }
-}
-
-// Add both click and touch event listeners for modal closing
-window.addEventListener('click', handleModalClose);
-window.addEventListener('touchend', handleModalClose);
