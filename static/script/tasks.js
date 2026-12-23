@@ -106,7 +106,7 @@ const TaskUI = (() => {
         queue = queue.then(async () => {
             try {
                 const response = await fetchHomeState({ method: 'POST', formData });
-                if (['start', 'resume', 'add_task'].includes(action)) {
+                if (['start', 'add_task'].includes(action)) {
                     draft = null;
                     selectedId = response.task_id;
                 } else if (selectedId === 0) {
@@ -174,9 +174,8 @@ const TaskUI = (() => {
     }
 
     function setDraftTime(field, value) {
-        const deducted = draftSpan() - draft.duration;
         draft[field] = value;
-        draft.duration = clamp(draftSpan() - deducted, 0, draftSpan());
+        draft.duration = Math.max(0, draftSpan() - draft.deducted);
         render();
     }
 
@@ -185,6 +184,7 @@ const TaskUI = (() => {
     function changeDuration(minutes, action, fields) {
         if (draft) {
             draft.duration = clamp(minutes, 0, draftSpan());
+            draft.deducted = draftSpan() - draft.duration;
             render();
             return;
         }
@@ -232,7 +232,7 @@ const TaskUI = (() => {
 
     function startDraft(start, end) {
         commitTitle();
-        draft = { start, end, title: '', duration: 0 };
+        draft = { start, end, title: '', duration: 0, deducted: 0 };
         draft.duration = draftSpan();
         render();
     }
@@ -246,23 +246,29 @@ const TaskUI = (() => {
 
     async function saveDraft() {
         if (draft.saving) return;
-        if (draft.start === null || draft.end === null || draft.end <= draft.start) {
-            showActionError(t('error.range'));
-            return;
-        }
         draft.saving = true;
+        updateDisabledButtons();
         const saved = await post('add_task', {
             start: clock(draft.start), end: clock(draft.end),
             duration: draft.duration, title: draft.title.trim()
         });
-        if (!saved && draft) draft.saving = false;
+        if (!saved && draft) {
+            draft.saving = false;
+            updateDisabledButtons();
+        }
+    }
+
+    // Pause und Weiter betreffen immer die aktuelle Aufgabe, also auch dorthin springen.
+    function postForCurrentTask(action) {
+        select((openTask() || timedTasks().pop()).id);
+        post(action);
     }
 
     const ACTIONS = {
         begin: () => post('start'),
         next: () => post('start'),
-        pause: () => post('pause'),
-        resume: () => post('resume'),
+        pause: () => postForCurrentTask('pause'),
+        resume: () => postForCurrentTask('resume'),
         add: draftAfterLast,
         insert: saveDraft,
         cancel: () => { draft = null; render(); }
@@ -281,10 +287,30 @@ const TaskUI = (() => {
         return [first, ['next', t('next'), 'next', true]];
     }
 
+    // Buttons, die gerade nichts bewirken würden
+    function isActionDisabled(action) {
+        if (action === 'insert') return draftSpan() === 0 || !!draft.saving;
+        if (action === 'next') {
+            const open = openTask();
+            if (!open) return false;
+            return (open.paused ? durationOf(open) : endOf(open) - open.start) < 1;
+        }
+        return false;
+    }
+
+    function updateDisabledButtons() {
+        el.actions.querySelectorAll('button').forEach((button) => {
+            button.disabled = isActionDisabled(button.dataset.action);
+        });
+    }
+
     function renderButtons() {
         const buttons = currentButtons();
         const key = buttons.map((b) => b[0]).join();
-        if (el.actions.dataset.key === key) return;
+        if (el.actions.dataset.key === key) {
+            updateDisabledButtons();
+            return;
+        }
         el.actions.dataset.key = key;
         el.actions.replaceChildren(...buttons.map(([action, label, iconName, primary]) => {
             const button = document.createElement('button');
@@ -299,6 +325,7 @@ const TaskUI = (() => {
             });
             return button;
         }));
+        updateDisabledButtons();
     }
 
     function describe(task) {
@@ -529,6 +556,10 @@ const TaskUI = (() => {
         [[el.start, 'start'], [el.end, 'end']].forEach(([input, field]) => {
             input.addEventListener('focus', () => { focusedEndMinute = nowMinute(); });
             input.addEventListener('blur', () => commitTime(input, field));
+            // Beim Nachtragen sofort übernehmen, damit "Eintragen" ohne Umweg aktiv wird
+            input.addEventListener('input', () => {
+                if (draft) commitTime(input, field);
+            });
             input.addEventListener('keydown', (event) => {
                 if (event.key === 'Enter') input.blur();
             });
