@@ -19,12 +19,14 @@ from routes.auth import auth_bp
 from routes.home import home_bp
 from routes.legal import legal_bp
 from routes.profile import profile_bp
+from routes.pwa import pwa_bp
 from translations import (
     DEFAULT_LANGUAGE,
     SUPPORTED_LANGUAGES,
     get_translation,
     get_translations_with_prefix,
 )
+from utils.design import design_token
 from utils.formatting import decimal_comma_filter
 from utils.session_helpers import (
     SUPPORTED_THEMES,
@@ -133,6 +135,7 @@ def add_security_headers(response):
 @app.context_processor
 def inject_translations():
     return {
+        "design_token": design_token,
         "current_lang": get_current_language(),
         "current_theme": get_current_theme(),
         "supported_languages": SUPPORTED_LANGUAGES,
@@ -152,6 +155,7 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(home_bp)
 app.register_blueprint(profile_bp)
 app.register_blueprint(legal_bp)
+app.register_blueprint(pwa_bp)
 
 # Keep the endpoint names used by existing templates and external links stable.
 _endpoint_aliases = {

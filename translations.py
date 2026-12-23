@@ -24,6 +24,7 @@ MONTH_NAMES = {
 TRANSLATIONS = {
     'de': {
         # Common
+        'common.ok': 'OK',
         'common.cancel': 'Abbrechen',
         'common.save': 'Speichern',
         'common.close': 'Schließen',
@@ -215,6 +216,7 @@ TRANSLATIONS = {
     },
     'en': {
         # Common
+        'common.ok': 'OK',
         'common.cancel': 'Cancel',
         'common.save': 'Save',
         'common.close': 'Close',

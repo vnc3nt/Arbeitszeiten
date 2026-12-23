@@ -4,74 +4,22 @@
 <title>{{ t('menu.impressum') }}</title>
 {% endblock title %}
 
-{% block head_tags %}
-<style>
-    @media (prefers-color-scheme: dark), (prefers-color-scheme: no-preference) {
-        html:not(.light-mode) body {
-            background-image: conic-gradient(from var(--angle), #27002c, #000000, #27002c);
-        }
-    }
-    @media (prefers-color-scheme: light) {
-        html:not(.dark-mode) body {
-            background-image: conic-gradient(from var(--angle), #660074, #ffffff, #660074);
-        }
-        .logo-pic {
-            filter: brightness(0.1) opacity(0.35);
-        }
-    }
-    body {
-        animation: animation 15s ease-in-out infinite;
-        min-height: 100vh;
-        height: auto;
-        overflow-y: auto;
-        background-size: 200% 200%;
-        backdrop-filter: blur(150px);
-        background-position: bottom;
-        margin: 0;
-    }
-    @property --angle {
-        syntax: "<angle>";
-        initial-value: 0deg;
-        inherits: false;
-    }
-    @keyframes animation {
-        0% { --angle: -45deg; }
-        50% { --angle: 45deg; }
-        100% { --angle: -45deg; }
-    }
-</style>
-{% endblock head_tags %}
 
 {% block content %}
-<div class="auth-lang-switch language-segmented-control" role="radiogroup" aria-label="{{ t('dialog.language.title') }}">
-    <button type="button"
-        class="auth-lang-btn lang-switch-btn {% if current_lang == 'de' or not current_lang %}is-active{% endif %}"
-        data-lang-value="de"
-        aria-label="Deutsch">
-        <span>DE</span>
-    </button>
-    <button type="button"
-        class="auth-lang-btn lang-switch-btn {% if current_lang == 'en' %}is-active{% endif %}"
-        data-lang-value="en"
-        aria-label="English">
-        <span>EN</span>
-    </button>
-</div>
+{% include "snippets/lang_switch.html" %}
 
 {% set back_label = t('common.back_home') if is_authenticated else t('common.back_simple') %}
-<a class="backbutton impressum-backbutton" href="{{ back_url }}" aria-label="{{ back_label }}">
-    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="backbutton-icon">
+<a class="btn btn-chip backbutton impressum-backbutton" href="{{ back_url }}" aria-label="{{ back_label }}">
+    <svg viewBox="0 0 24 24">
         <polyline points="15 18 9 12 15 6"></polyline>
     </svg>
-    <span class="backbutton-text">{{ back_label }}</span>
+    <span>{{ back_label }}</span>
 </a>
 
 <div class="impressum-wrapper">
-    <div class="impressum-header">
-        <img class="impressum-logo" src="{{ url_for('static', filename='img/logo/logo.webp') }}" alt="Arbeitszeiten">
-    </div>
+        <img class="auth-logo" src="{{ url_for('static', filename='img/logo/logo.webp') }}" alt="Arbeitszeiten">
     <div class="impressum-content">
-        <h1 style="margin-top: 0; font-size: 1.5rem;">{{ t('impressum.title') }}</h1>
+        <h1>{{ t('impressum.title') }}</h1>
         <p><strong>{{ t('impressum.ddg_title') }}</strong></p>
         <p>
             Vincent Klug<br>

@@ -13,66 +13,62 @@
         {% include "snippets/profile_menu.html" %}
     </details>
 </div>
-<a class="backbutton" href="{{ url_for('home') }}" aria-label="{{ t('common.back') }}">
-    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"
-        stroke-linecap="round" stroke-linejoin="round" class="backbutton-icon">
+<a class="btn btn-chip backbutton" href="{{ url_for('home') }}" aria-label="{{ t('common.back') }}">
+    <svg viewBox="0 0 24 24">
         <polyline points="15 18 9 12 15 6"></polyline>
     </svg>
-    <span class="backbutton-text">{{ t('common.back') }}</span>
+    <span>{{ t('common.back') }}</span>
 </a>
 
 <div class="profile-content">
     {% if profile_message %}
-    <div class="profile-message">{{ profile_message }}</div>
+    <div class="notice">{{ profile_message }}</div>
     {% endif %}
     <header class="settings-header">
         <h1>{{ t('settings.title') }}</h1>
         <p>{{ t('settings.subtitle') }}</p>
     </header>
 
-    <section class="settings-section">
+    <section class="card-surface">
         <div class="settings-section-heading">
             <h2>{{ t('settings.account.title') }}</h2>
             <p>{{ t('settings.account.desc') }}</p>
         </div>
         <div class="settings-actions">
-            <button id="changeProfilePic">{{ t('settings.account.change_avatar') }}</button>
-            <button id="changeUsernameBtn">{{ t('settings.account.change_username') }}</button>
-            <button id="changePasswordBtn">{{ t('settings.account.change_password') }}</button>
+            <button type="button" class="btn" id="changeProfilePic">{{ t('settings.account.change_avatar') }}</button>
+            <button type="button" class="btn" id="changeUsernameBtn">{{ t('settings.account.change_username') }}</button>
+            <button type="button" class="btn" id="changePasswordBtn">{{ t('settings.account.change_password') }}</button>
         </div>
     </section>
 
-    <section class="settings-section">
+    <section class="card-surface">
         <div class="settings-section-heading">
             <h2>{{ t('settings.appearance.title') }}</h2>
             <p>{{ t('settings.appearance.desc') }}</p>
         </div>
 
-        <div class="theme-selector-container">
-            <span class="theme-selector-label">{{ t('settings.appearance.theme') }}</span>
-            <div class="theme-segmented-control" role="radiogroup" aria-label="{{ t('settings.appearance.theme') }}" id="theme-segmented-control">
+        <div>
+            <span class="setting-label">{{ t('settings.appearance.theme') }}</span>
+            <div class="segments" role="radiogroup" aria-label="{{ t('settings.appearance.theme') }}" id="theme-segmented-control">
                 <button type="button"
-                    class="theme-btn {% if current_theme == 'auto' or not current_theme %}is-active{% endif %}"
+                    class="{% if current_theme == 'auto' or not current_theme %}is-active{% endif %}"
                     data-theme-value="auto">
-                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"
-                        stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="10"></circle>
                         <path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"></path>
                     </svg>
                     <span>{{ t('settings.appearance.theme_auto') }}</span>
                 </button>
-                <button type="button" class="theme-btn {% if current_theme == 'dark' %}is-active{% endif %}"
+                <button type="button" class="{% if current_theme == 'dark' %}is-active{% endif %}"
                     data-theme-value="dark">
-                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"
-                        stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                     </svg>
                     <span>{{ t('settings.appearance.theme_dark') }}</span>
                 </button>
-                <button type="button" class="theme-btn {% if current_theme == 'light' %}is-active{% endif %}"
+                <button type="button" class="{% if current_theme == 'light' %}is-active{% endif %}"
                     data-theme-value="light">
-                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"
-                        stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="5"></circle>
                         <line x1="12" y1="1" x2="12" y2="3"></line>
                         <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -89,119 +85,116 @@
         </div>
 
         <!-- Sektion Sprache im Hauptmenü (ersetzt den Button) -->
-        <div class="theme-selector-container">
-            <span class="theme-selector-label">{{ t('dialog.language.title') }}</span>
-            <div class="theme-segmented-control" role="radiogroup" aria-label="{{ t('dialog.language.title') }}" id="language-segmented-control">
+        <div>
+            <span class="setting-label">{{ t('dialog.language.title') }}</span>
+            <div class="segments" role="radiogroup" aria-label="{{ t('dialog.language.title') }}" id="language-segmented-control">
                 <button type="button"
-                    class="theme-btn {% if current_lang == 'de' %}is-active{% endif %}"
+                    class="{% if current_lang == 'de' %}is-active{% endif %}"
                     data-lang-value="de">
-                    <span>🇩🇪 Deutsch</span>
+                    <span>Deutsch</span>
                 </button>
                 <button type="button"
-                    class="theme-btn {% if current_lang == 'en' %}is-active{% endif %}"
+                    class="{% if current_lang == 'en' %}is-active{% endif %}"
                     data-lang-value="en">
-                    <span>🇬🇧 English</span>
+                    <span>English</span>
                 </button>
             </div>
         </div>
     </section>
 
-    <section class="settings-section">
+    <section class="card-surface">
         <div class="settings-section-heading">
             <h2>{{ t('settings.profiles.title') }}</h2>
             <p>{{ t('settings.profiles.desc') }}</p>
         </div>
         <div class="settings-actions">
-            <button id="manageProfilesBtn">{{ t('settings.profiles.manage') }}</button>
+            <button type="button" class="btn" id="manageProfilesBtn">{{ t('settings.profiles.manage') }}</button>
         </div>
     </section>
 
-    <section class="settings-section">
+    <section class="card-surface">
         <div class="settings-section-heading">
             <h2>{{ t('settings.export.title') }}</h2>
             <p>{{ t('settings.export.desc') }}</p>
         </div>
         <div class="settings-actions">
-            <button id="openExportDialogBtn" type="button">{{ t('settings.export.btn') }}</button>
+            <button type="button" class="btn" id="openExportDialogBtn">{{ t('settings.export.btn') }}</button>
         </div>
     </section>
 
-    <section class="settings-section settings-danger-section">
+    <section class="card-surface settings-danger-section">
         <div class="settings-section-heading">
             <h2>{{ t('settings.danger.title') }}</h2>
             <p>{{ t('settings.danger.desc') }}</p>
         </div>
         <div class="settings-actions">
-            <button id="deleteAccountBtn" class="deleteAccountBtn">{{ t('settings.danger.delete') }}</button>
+            <button type="button" class="btn btn-danger" id="deleteAccountBtn">{{ t('settings.danger.delete') }}</button>
         </div>
     </section>
 
-    <div class="modal" id="modal-background"></div>
-
     <!-- Dialog: Benutzernamen ändern -->
-    <dialog id="change-user-name-dialog" class="modern-dialog">
+    <dialog id="change-user-name-dialog" class="dialog">
         <div class="dialog-header">
             <h2>{{ t('dialog.username.title') }}</h2>
-            <p class="dialog-subtitle">{{ t('dialog.username.desc') }}</p>
+            <p>{{ t('dialog.username.desc') }}</p>
         </div>
         <form action="" method="post">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="hidden" value="change-username" name="action" />
-            <div class="dialog-form-group">
-                <input type="text" class="dialog-input" placeholder="{{ t('dialog.username.placeholder') }}"
+            <div class="dialog-fields">
+                <input type="text" class="field" placeholder="{{ t('dialog.username.placeholder') }}"
                     name="new_username" maxlength="30" required autocomplete="username" />
             </div>
             <div class="dialog-actions">
-                <button type="button" class="btn-dialog btn-secondary dialog-cancel-btn"
+                <button type="button" class="btn dialog-cancel-btn"
                     onclick="this.closest('dialog').close()">{{ t('common.cancel') }}</button>
-                <button type="submit" class="btn-dialog btn-primary">{{ t('dialog.username.submit') }}</button>
+                <button type="submit" class="btn btn-primary">{{ t('dialog.username.submit') }}</button>
             </div>
         </form>
     </dialog>
 
     <!-- Dialog: Passwort ändern -->
-    <dialog id="change-password-dialog" class="modern-dialog">
+    <dialog id="change-password-dialog" class="dialog">
         <div class="dialog-header">
             <h2>{{ t('dialog.password.title') }}</h2>
-            <p class="dialog-subtitle">{{ t('dialog.password.desc') }}</p>
+            <p>{{ t('dialog.password.desc') }}</p>
         </div>
         <form action="" method="post">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="hidden" name="action" value="change-password">
-            <div class="dialog-form-group">
-                <input type="password" class="dialog-input" name="current-password" id="current_passwor"
+            <div class="dialog-fields">
+                <input type="password" class="field" name="current-password" id="current_passwor"
                     placeholder="{{ t('dialog.password.current') }}" autocomplete="current-password" required />
-                <input type="password" class="dialog-input" name="new-password"
+                <input type="password" class="field" name="new-password"
                     placeholder="{{ t('dialog.password.new') }}" autocomplete="new-password" minlength="10" required />
-                <input type="password" class="dialog-input" name="new-password-confirmation"
+                <input type="password" class="field" name="new-password-confirmation"
                     placeholder="{{ t('dialog.password.confirm') }}" autocomplete="new-password" minlength="10"
                     required />
             </div>
             <div class="dialog-actions">
-                <button type="button" class="btn-dialog btn-secondary dialog-cancel-btn"
+                <button type="button" class="btn dialog-cancel-btn"
                     onclick="this.closest('dialog').close()">{{ t('common.cancel') }}</button>
-                <button type="submit" class="btn-dialog btn-primary">{{ t('dialog.password.submit') }}</button>
+                <button type="submit" class="btn btn-primary">{{ t('dialog.password.submit') }}</button>
             </div>
         </form>
     </dialog>
 
     <!-- Dialog: Profilbild ändern -->
-    <dialog id="change-profile-picture-dialog" class="modern-dialog">
+    <dialog id="change-profile-picture-dialog" class="dialog">
         <div class="dialog-header">
             <h2>{{ t('dialog.avatar.title') }}</h2>
-            <p class="dialog-subtitle">{{ t('dialog.avatar.desc') }}</p>
+            <p>{{ t('dialog.avatar.desc') }}</p>
         </div>
 
         <!-- Hauptformular für den Upload -->
         <form id="avatar-upload-form" action="" method="post" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="hidden" name="action" value="change-profile-picture">
-            <div class="avatar-picker-wrap">
+            <div class="avatar-picker">
                 <img id="profile-image-preview" class="profile-image-preview" src="{{ profile_image_url }}"
                     alt="Vorschau Profilbild">
-                <label for="profile-image-input" class="file-upload-btn">
-                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"
-                        stroke-linecap="round" stroke-linejoin="round">
+                <label for="profile-image-input" class="btn" role="button">
+                    <svg viewBox="0 0 24 24">
                         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z">
                         </path>
                         <circle cx="12" cy="13" r="4"></circle>
@@ -209,42 +202,40 @@
                     <span>{{ t('dialog.avatar.choose') }}</span>
                 </label>
                 <input type="file" name="profile_image" id="profile-image-input"
-                    accept="image/png,image/jpeg,image/webp" style="display: none;" />
+                    accept="image/png,image/jpeg,image/webp" class="sr-only" />
+                <!-- Gehört per form="avatar-reset-form" zum separaten Formular unten -->
+                <button type="submit" form="avatar-reset-form" class="btn btn-chip">{{ t('dialog.avatar.reset') }}</button>
             </div>
 
-            <!-- Button verweist per form="avatar-reset-form" auf das separate Formular unten -->
-            <button type="submit" form="avatar-reset-form" class="btn-reset-avatar">{{ t('dialog.avatar.reset')
-                }}</button>
-
-            <div class="profile-upload-hint">{{ t('dialog.avatar.hint') }}</div>
+            <p class="hint">{{ t('dialog.avatar.hint') }}</p>
             <div id="profile-image-cropper" class="profile-image-cropper" hidden>
                 <canvas id="profile-image-canvas" width="280" height="280"></canvas>
                 <div class="zoom-slider-wrap">
                     <label for="profile-image-zoom">{{ t('dialog.avatar.zoom') }}</label>
                     <input type="range" id="profile-image-zoom" min="1" max="3" step="0.01" value="1">
                 </div>
-                <p class="cropper-tip">{{ t('dialog.avatar.move_hint') }}</p>
+                <p class="hint">{{ t('dialog.avatar.move_hint') }}</p>
             </div>
             <div class="dialog-actions">
-                <button type="button" class="btn-dialog btn-secondary dialog-cancel-btn"
+                <button type="button" class="btn dialog-cancel-btn"
                     onclick="this.closest('dialog').close()">{{ t('common.cancel') }}</button>
-                <button type="submit" class="btn-dialog btn-primary">{{ t('dialog.avatar.submit') }}</button>
+                <button type="submit" class="btn btn-primary">{{ t('dialog.avatar.submit') }}</button>
             </div>
         </form>
 
         <!-- Separates Formular für das Zurücksetzen (außerhalb des Upload-Formulars!) -->
-        <form id="avatar-reset-form" action="" method="post" class="profile-reset-form" style="display: none;">
+        <form id="avatar-reset-form" action="" method="post" hidden>
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="hidden" name="action" value="reset-profile-picture">
         </form>
     </dialog>
 
     <!-- Dialog: Arbeitsprofile bearbeiten -->
-    <dialog id="manage-profiles-dialog" class="modern-dialog" tabindex="-1"
+    <dialog id="manage-profiles-dialog" class="dialog" tabindex="-1"
         data-delete-confirm="{{ t('dialog.profiles.delete_confirm') }}">
         <div class="dialog-header">
             <h2>{{ t('dialog.profiles.title') }}</h2>
-            <p class="manage-profiles-subtitle">{{ t('dialog.profiles.desc') }}</p>
+            <p>{{ t('dialog.profiles.desc') }}</p>
         </div>
         <div class="manage-profiles-list">
             {% for work_profile in all_profiles %}
@@ -256,7 +247,7 @@
 
                 <div class="drag-handle" title="{{ t('dialog.profiles.drag_hint') }}"
                     aria-label="{{ t('dialog.profiles.drag_hint') }}">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <svg class="is-solid" viewBox="0 0 24 24">
                         <circle cx="8.5" cy="6" r="1.6"></circle>
                         <circle cx="8.5" cy="12" r="1.6"></circle>
                         <circle cx="8.5" cy="18" r="1.6"></circle>
@@ -266,11 +257,10 @@
                     </svg>
                 </div>
 
-                <div class="profile-color-picker-wrapper" title="{{ t('dialog.profiles.color_hint') }}">
-                    <div class="profile-color-preview-circle {% if not work_profile.color %}is-empty{% endif %}"
-                         style="{% if work_profile.color %}--row-profile-color: {{ work_profile.color }}; background-color: {{ work_profile.color }};{% endif %}"></div>
+                <div class="profile-color" title="{{ t('dialog.profiles.color_hint') }}"
+                    {% if work_profile.color %}style="--row-profile-color: {{ work_profile.color }}"{% endif %}>
                     <input type="color" name="color"
-                           value="{{ work_profile.color or '#7300ff' }}"
+                           value="{{ work_profile.color or design_token('primary') }}"
                            class="profile-color-input"
                            tabindex="-1"
                            data-original-color="{{ work_profile.color or '' }}"
@@ -279,25 +269,21 @@
 
                 <div class="profile-input-wrapper">
                     <input type="text" name="name" value="{{ work_profile.name }}" maxlength="30"
-                        class="profile-name-input" aria-label="{{ work_profile.name }}"
+                        class="field profile-name-input" aria-label="{{ work_profile.name }}"
                         data-original-name="{{ work_profile.name }}"
                         placeholder="{{ t('dialog.profiles.placeholder') }}">
                 </div>
 
                 <div class="profile-actions-wrapper">
                     <button type="submit" name="profile_action" value="toggle-visibility"
-                        class="icon-btn visibility-btn {% if not work_profile.visible %}is-hidden{% endif %}"
+                        class="btn btn-icon visibility-btn {% if not work_profile.visible %}is-hidden{% endif %}"
                         title="{{ t('dialog.profiles.show') if not work_profile.visible else t('dialog.profiles.hide') }}"
                         aria-label="{{ t('dialog.profiles.show') if not work_profile.visible else t('dialog.profiles.hide') }}">
-                        <svg class="eye-open-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
-                            stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" {% if not
-                            work_profile.visible %}style="display: none;" {% endif %}>
+                        <svg class="eye-open-icon" viewBox="0 0 24 24">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
                         </svg>
-                        <svg class="eye-closed-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
-                            stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" {% if
-                            work_profile.visible %}style="display: none;" {% endif %}>
+                        <svg class="eye-closed-icon" viewBox="0 0 24 24">
                             <path
                                 d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
                             </path>
@@ -305,10 +291,9 @@
                         </svg>
                     </button>
 
-                    <button type="submit" name="profile_action" value="delete" class="icon-btn delete-btn"
+                    <button type="submit" name="profile_action" value="delete" class="btn btn-icon delete-btn"
                         title="{{ t('dialog.profiles.delete') }}" aria-label="{{ t('dialog.profiles.delete') }}">
-                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
-                            fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24">
                             <polyline points="3 6 5 6 21 6"></polyline>
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
                             </path>
@@ -320,54 +305,55 @@
             </form>
             {% endfor %}
         </div>
-        <button type="button" class="btn-add-profile-row" id="addProfileRowBtn"
+        <button type="button" class="btn btn-dashed btn-wide" id="addProfileRowBtn"
             title="{{ t('dialog.profiles.new_title') }}"
             aria-label="{{ t('dialog.profiles.new_title') }}">
-            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
             <span>{{ t('dialog.profiles.new_title') }}</span>
         </button>
-        <button type="button" class="dialog-close-btn" autofocus onclick="this.closest('dialog').close()">{{ t('common.close')
-            }}</button>
+        <div class="dialog-actions">
+            <button type="button" class="btn" autofocus onclick="this.closest('dialog').close()">{{ t('common.close') }}</button>
+        </div>
     </dialog>
 
     <!-- Dialog: Account löschen -->
-    <dialog id="delete-account-dialog" class="modern-dialog">
+    <dialog id="delete-account-dialog" class="dialog">
         <div class="dialog-header">
             <h2>{{ t('dialog.delete_acc.title') }}</h2>
-            <p class="dialog-subtitle">{{ t('dialog.delete_acc.desc') }}</p>
+            <p>{{ t('dialog.delete_acc.desc') }}</p>
         </div>
         <form action="" method="post">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             <input type="hidden" name="action" value="delete-account">
-            <div class="dialog-form-group">
-                <input type="password" name="password" id="password" class="dialog-input"
+            <div class="dialog-fields">
+                <input type="password" name="password" id="password" class="field"
                     placeholder="{{ t('dialog.delete_acc.password') }}" required>
             </div>
             <div class="dialog-actions">
-                <button type="button" class="btn-dialog btn-secondary dialog-cancel-btn"
+                <button type="button" class="btn dialog-cancel-btn"
                     onclick="this.closest('dialog').close()">{{ t('common.cancel') }}</button>
-                <button type="submit" class="btn-dialog btn-danger">{{ t('dialog.delete_acc.submit') }}</button>
+                <button type="submit" class="btn btn-danger">{{ t('dialog.delete_acc.submit') }}</button>
             </div>
         </form>
     </dialog>
 
     <!-- Dialog: Daten exportieren -->
-    <dialog id="export-dialog" class="modern-dialog">
+    <dialog id="export-dialog" class="dialog">
         <div class="dialog-header">
             <h2>{{ t('dialog.export.title') }}</h2>
-            <p class="dialog-subtitle">{{ t('dialog.export.desc') }}</p>
+            <p>{{ t('dialog.export.desc') }}</p>
         </div>
         <form action="{{ url_for('export_data') }}" method="post" id="exportForm">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
             
-            <div class="export-dialog-section">
-                <span class="export-section-label">{{ t('dialog.export.format_label') }}</span>
-                <div class="theme-segmented-control export-segmented-control" role="radiogroup">
-                    <button type="button" class="theme-btn export-format-btn is-active" data-format="pdf">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <div>
+                <span class="setting-label">{{ t('dialog.export.format_label') }}</span>
+                <div class="segments" role="radiogroup">
+                    <button type="button" class="export-format-btn is-active" data-format="pdf">
+                        <svg viewBox="0 0 24 24">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                             <polyline points="14 2 14 8 20 8"></polyline>
                             <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -375,8 +361,8 @@
                         </svg>
                         <span>{{ t('dialog.export.format_pdf') }}</span>
                     </button>
-                    <button type="button" class="theme-btn export-format-btn" data-format="excel">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button type="button" class="export-format-btn" data-format="excel">
+                        <svg viewBox="0 0 24 24">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                             <polyline points="14 2 14 8 20 8"></polyline>
                             <rect x="8" y="12" width="8" height="6"></rect>
@@ -388,35 +374,29 @@
                 <input type="hidden" name="format" id="exportFormatInput" value="pdf">
             </div>
 
-            <div class="export-dialog-section">
-                <div class="export-profiles-header">
-                    <div class="export-profiles-quick-actions">
-                        <button type="button" class="export-action-pill-btn" id="exportSelectAllBtn">{{ t('dialog.export.select_all') }}</button>
-                        <button type="button" class="export-action-pill-btn" id="exportDeselectAllBtn">{{ t('dialog.export.deselect_all') }}</button>
+            <div>
+                <div class="export-quick-actions">
+                        <button type="button" class="btn btn-chip" id="exportSelectAllBtn">{{ t('dialog.export.select_all') }}</button>
+                        <button type="button" class="btn btn-chip" id="exportDeselectAllBtn">{{ t('dialog.export.deselect_all') }}</button>
                     </div>
-                </div>
 
                 <div class="export-profiles-list" id="exportProfilesList">
                     {% for p in all_profiles %}
                     <label class="export-profile-item">
-                        <input type="checkbox" name="profile_ids" value="{{ p.id }}" checked class="export-profile-checkbox">
-                        <span class="export-checkbox-custom"></span>
-                        <div class="profile-color-picker-wrapper export-color-dot" style="cursor: default; pointer-events: none;">
-                            <div class="profile-color-preview-circle {% if not p.color %}is-empty{% endif %}"
-                                 style="{% if p.color %}--row-profile-color: {{ p.color }}; background-color: {{ p.color }};{% endif %}"></div>
-                        </div>
+                        <input type="checkbox" name="profile_ids" value="{{ p.id }}" checked class="check export-profile-checkbox">
+                        <span class="profile-color" {% if p.color %}style="--row-profile-color: {{ p.color }}"{% endif %}></span>
                         <span class="export-profile-name">{{ p.name }}</span>
                     </label>
                     {% else %}
-                    <div class="export-empty-hint">{{ t('dialog.export.no_profiles') }}</div>
+                    <div class="hint">{{ t('dialog.export.no_profiles') }}</div>
                     {% endfor %}
                 </div>
             </div>
 
             <div class="dialog-actions">
-                <button type="button" class="btn-dialog btn-secondary dialog-cancel-btn"
+                <button type="button" class="btn dialog-cancel-btn"
                     onclick="this.closest('dialog').close()">{{ t('common.cancel') }}</button>
-                <button type="submit" class="btn-dialog btn-primary" id="exportSubmitBtn">{{ t('dialog.export.submit') }}</button>
+                <button type="submit" class="btn btn-primary" id="exportSubmitBtn">{{ t('dialog.export.submit') }}</button>
             </div>
         </form>
     </dialog>

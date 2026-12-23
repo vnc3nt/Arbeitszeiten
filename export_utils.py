@@ -8,6 +8,7 @@ from datetime import datetime, date
 from decimal import Decimal
 from typing import List, Dict, Any, Tuple, Optional
 from translations import get_month_name
+from utils.design import design_token
 
 # OpenPyXL
 import openpyxl
@@ -34,7 +35,16 @@ def sanitize_excel_cell(value: str) -> str:
     return value
 
 
-DEFAULT_ACCENT_HEX = "5B21B6"  # Fallback Deep Indigo/Purple
+# Farben kommen aus static/css/design.css
+DEFAULT_ACCENT_HEX = design_token('primary').lstrip('#').upper()
+
+
+def _excel_color(token: str) -> str:
+    return design_token(token).lstrip('#').upper()
+
+
+def _pdf_color(token: str):
+    return colors.HexColor(design_token(token))
 
 
 def _clean_hex(hex_val: Optional[str]) -> str:
@@ -144,10 +154,10 @@ class NumberedCanvas(canvas.Canvas):
     def draw_page_decorations(self, page_count: int):
         self.saveState()
         self.setFont("Helvetica", 8)
-        self.setFillColor(colors.HexColor("#71717a"))
+        self.setFillColor(_pdf_color('export-text-muted'))
 
         # Footer line
-        self.setStrokeColor(colors.HexColor("#e4e4e7"))
+        self.setStrokeColor(_pdf_color('export-border'))
         self.setLineWidth(0.5)
         self.line(40, 36, A4[0] - 40, 36)
 
@@ -182,8 +192,8 @@ def generate_excel_export(
     c_header_bg = _darken_hex(c_primary, 0.15)
     c_month_bg = _tint_hex(c_primary, 0.88)
     c_month_fg = _darken_hex(c_primary, 0.25)
-    c_zebra = "F9FAFB"
-    c_border = "D1D5DB"
+    c_zebra = _excel_color('export-row-alt')
+    c_border = _excel_color('export-border')
 
     font_family = "Segoe UI"
     thin_border_side = Side(border_style="thin", color=c_border)
@@ -207,7 +217,7 @@ def generate_excel_export(
     ws["A1"] = title_text
     ws["A1"].font = Font(name=font_family, size=16, bold=True, color=c_primary)
     ws["A2"] = subtitle_text
-    ws["A2"].font = Font(name=font_family, size=10, italic=True, color="6B7280")
+    ws["A2"].font = Font(name=font_family, size=10, italic=True, color=_excel_color('export-text-muted'))
 
     # Column configuration
     headers = _column_headers(is_multi_profile)
@@ -221,7 +231,7 @@ def generate_excel_export(
 
     for col_idx, h_text in enumerate(headers, start=1):
         cell = ws.cell(row=header_row, column=col_idx, value=h_text)
-        cell.font = Font(name=font_family, size=11, bold=True, color="FFFFFF")
+        cell.font = Font(name=font_family, size=11, bold=True, color=_excel_color('export-on-primary'))
         cell.fill = PatternFill(start_color=c_header_bg, end_color=c_header_bg, fill_type="solid")
         cell.alignment = Alignment(horizontal="center", vertical="center")
         cell.border = border_cell
@@ -256,7 +266,7 @@ def generate_excel_export(
             ws.row_dimensions[current_row].height = 20
             ws.merge_cells(start_row=current_row, start_column=1, end_row=current_row, end_column=col_count)
             no_entry_cell = ws.cell(row=current_row, column=1, value="Keine Zeiteinträge in diesem Monat")
-            no_entry_cell.font = Font(name=font_family, size=9, italic=True, color="9CA3AF")
+            no_entry_cell.font = Font(name=font_family, size=9, italic=True, color=_excel_color('export-text-muted'))
             no_entry_cell.alignment = Alignment(horizontal="center", vertical="center")
             for col_idx in range(1, col_count + 1):
                 ws.cell(row=current_row, column=col_idx).border = border_cell
@@ -289,7 +299,7 @@ def generate_excel_export(
     current_row += 1
     ws.row_dimensions[current_row].height = 24
     lbl_cell = ws.cell(row=current_row, column=1, value="Gesamtsumme aller Monate")
-    lbl_cell.font = Font(name=font_family, size=11, bold=True, color="111827")
+    lbl_cell.font = Font(name=font_family, size=11, bold=True, color=_excel_color('export-text'))
     lbl_cell.alignment = Alignment(horizontal="center", vertical="center")
     lbl_cell.border = border_top_thick
 
@@ -342,10 +352,12 @@ def generate_pdf_export(
     c_month_border = colors.HexColor(f"#{_tint_hex(c_primary_hex, 0.70)}")
     c_grand_total_bg = colors.HexColor(f"#{_tint_hex(c_primary_hex, 0.94)}")
 
-    c_text_dark = colors.HexColor("#18181b")
-    c_text_muted = colors.HexColor("#71717a")
-    c_row_alt = colors.HexColor("#FAFAFA")
-    c_border = colors.HexColor("#E4E4E7")
+    c_text_dark = _pdf_color('export-text')
+    c_text_muted = _pdf_color('export-text-muted')
+    c_row_alt = _pdf_color('export-row-alt')
+    c_border = _pdf_color('export-border')
+
+    pill = [float(design_token('export-radius'))] * 4
 
     styles = getSampleStyleSheet()
 
@@ -409,7 +421,7 @@ def generate_pdf_export(
         fontName='Helvetica-Bold',
         fontSize=9.5,
         leading=13,
-        textColor=colors.white
+        textColor=_pdf_color('export-on-primary')
     )
     header_cell_center = ParagraphStyle('HeaderCellCenter', parent=header_cell_style, alignment=1)
 
@@ -461,6 +473,7 @@ def generate_pdf_export(
         month_banner_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), c_month_bg),
             ('BOX', (0, 0), (-1, -1), 1, c_month_border),
+            ('ROUNDEDCORNERS', pill),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('TOPPADDING', (0, 0), (-1, -1), 6),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
@@ -528,13 +541,13 @@ def generate_pdf_export(
     ]
     summary_table = Table(summary_data, colWidths=[table_width * 0.60, table_width * 0.40])
     summary_table.setStyle(TableStyle([
-        ('LINEABOVE', (0, 0), (-1, -1), 1.5, c_primary),
-        ('LINEBELOW', (0, 0), (-1, -1), 1.5, c_primary),
+        ('BOX', (0, 0), (-1, -1), 1, c_primary),
+        ('ROUNDEDCORNERS', pill),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
         ('TOPPADDING', (0, 0), (-1, -1), 8),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+        ('LEFTPADDING', (0, 0), (-1, -1), 12),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 12),
         ('BACKGROUND', (0, 0), (-1, -1), c_grand_total_bg),
     ]))
     story.append(summary_table)

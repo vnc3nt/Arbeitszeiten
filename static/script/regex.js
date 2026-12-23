@@ -1,5 +1,10 @@
 let usernameDebounceTimer = null;
 
+function setFieldValid(field, valid) {
+  field.classList.toggle('is-valid', valid);
+  field.classList.toggle('is-invalid', !valid);
+}
+
 function validateUsername() {
   const inputField = document.getElementById('username_input');
   if (!inputField) return;
@@ -14,7 +19,7 @@ function validateUsername() {
   const usernameNotAvailable = document.getElementById('usernameNotAvailable');
 
   if (usernameInput.length === 0) {
-    inputField.style.borderColor = 'red';
+    setFieldValid(inputField, false);
     usernameCheck.style.display = 'none';
     usernameX.style.display = 'none';
     usernameAvailable.style.display = 'none';
@@ -24,7 +29,7 @@ function validateUsername() {
 
   // Muss zu constants.py passen: ^[a-zA-Z0-9_.-]{3,30}$
   if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(usernameInput)) {
-    inputField.style.borderColor = 'red';
+    setFieldValid(inputField, false);
     usernameCheck.style.display = 'none';
     usernameX.style.display = 'inline';
     usernameAvailable.style.display = 'none';
@@ -38,14 +43,14 @@ function validateUsername() {
       .then(exists => {
         if (inputField.value !== usernameInput) return;
         if (exists) {
-          inputField.style.borderColor = 'red';
+          setFieldValid(inputField, false);
           usernameCheck.style.display = 'none';
           usernameX.style.display = 'inline';
           usernameAvailable.style.display = 'none';
           usernameNotAvailable.textContent = usernameNotAvailable.dataset.message;
           usernameNotAvailable.style.display = 'inline';
         } else {
-          inputField.style.borderColor = 'green';
+          setFieldValid(inputField, true);
           usernameCheck.style.display = 'inline';
           usernameX.style.display = 'none';
           usernameAvailable.style.display = 'inline';
@@ -73,15 +78,15 @@ function validatePassword(index) {
   }
 
   if (passwordInput.length === 0) {
-    inputField.style.borderColor = 'red';
+    setFieldValid(inputField, false);
     passwordCheck.style.display = 'none';
     passwordX.style.display = 'none';
   } else if (passwordInput.length >= 10) {
-    inputField.style.borderColor = 'green';
+    setFieldValid(inputField, true);
     passwordCheck.style.display = 'inline';
     passwordX.style.display = 'none';
   } else {
-    inputField.style.borderColor = 'red';
+    setFieldValid(inputField, false);
     passwordCheck.style.display = 'none';
     passwordX.style.display = 'inline';
   }
@@ -93,12 +98,12 @@ function validatePassword(index) {
   if (index === 2) {
     const firstPasswordInput = document.getElementById('password_input_1')?.value || '';
     if (passwordInput.length >= 10 && passwordInput === firstPasswordInput) {
-      inputField.style.borderColor = 'green';
+      setFieldValid(inputField, true);
       passwordCheck.style.display = 'none';
       passwordX.style.display = 'none';
       passwordNotTheSame.style.display = 'none';
     } else {
-      inputField.style.borderColor = 'red';
+      setFieldValid(inputField, false);
       passwordCheck.style.display = 'none';
       passwordX.style.display = 'inline';
       passwordNotTheSame.style.display = 'inline';

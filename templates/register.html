@@ -1,88 +1,22 @@
 {% extends "index.html" %}
-{% block body_class %}auth-body{% endblock %}
 {% block title %}
 <title>{{ t('auth.register') }}</title>
 {% endblock title %}
-{% block head_tags %}
-<style>
-    @media (prefers-color-scheme: dark), (prefers-color-scheme: no-preference) {
-        html:not(.light-mode) body {
-            background-image: conic-gradient(from var(--angle), #27002c, #000000, #27002c);
-        }
-    }
-
-    @media (prefers-color-scheme: light) {
-        html:not(.dark-mode) body {
-            background-image: conic-gradient(from var(--angle), #660074, #ffffff, #660074);
-        }
-
-        .logo-pic {
-            filter: brightness(0.1) opacity(0.35);
-        }
-    }
-
-    body {
-        animation: animation 15s ease-in-out infinite;
-        min-height: 100vh;
-        height: auto;
-        overflow-y: auto;
-        background-size: 200% 200%;
-        backdrop-filter: blur(150px);
-        background-position: bottom;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-    }
-
-    @property --angle {
-        syntax: "<angle>";
-        initial-value: 0deg;
-        inherits: false;
-    }
-
-    @keyframes animation {
-        0% {
-            --angle: -45deg;
-        }
-        50% {
-            --angle: 45deg;
-        }
-        100% {
-            --angle: -45deg;
-        }
-    }
-</style>
-{% endblock head_tags %}
 {% block content %}
 
-<div class="auth-lang-switch language-segmented-control" role="radiogroup" aria-label="{{ t('dialog.language.title') }}">
-    <button type="button"
-        class="auth-lang-btn lang-switch-btn {% if current_lang == 'de' or not current_lang %}is-active{% endif %}"
-        data-lang-value="de"
-        aria-label="Deutsch">
-        <span>DE</span>
-    </button>
-    <button type="button"
-        class="auth-lang-btn lang-switch-btn {% if current_lang == 'en' %}is-active{% endif %}"
-        data-lang-value="en"
-        aria-label="English">
-        <span>EN</span>
-    </button>
-</div>
+{% include "snippets/lang_switch.html" %}
 
-<div class="auth-page-container">
+<div class="auth-page">
     <div class="auth-card">
         <div class="auth-header">
             <img class="auth-logo" src="{{ url_for('static', filename='img/logo/logo.webp') }}" alt="Arbeitszeiten">
-            <h1 class="auth-title">{{ t('auth.register') }}</h1>
-            <p class="auth-subtitle">{{ t('auth.register_subtitle') }}</p>
+            <h1>{{ t('auth.register') }}</h1>
+            <p>{{ t('auth.register_subtitle') }}</p>
         </div>
 
         {% if error %}
-        <div class="auth-error-banner" role="alert">
-            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+        <div class="notice notice-danger" role="alert">
+            <svg viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="12" y1="8" x2="12" y2="12"></line>
                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -94,10 +28,10 @@
         <form action="" method="post" class="auth-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
             
-            <div class="auth-input-group">
+            <div>
                 <label for="username_input" class="auth-label">{{ t('auth.username') }}</label>
                 <div class="auth-input-wrapper">
-                    <input type="text" id="username_input" name="username_input" class="auth-input" placeholder="{{ t('auth.username') }}" required autofocus autocomplete="username">
+                    <input type="text" id="username_input" name="username_input" class="field" placeholder="{{ t('auth.username') }}" required autofocus autocomplete="username">
                     <span class="regex" id="usernameCheck"></span>
                     <span class="regex" id="usernameX"></span>
                 </div>
@@ -105,20 +39,20 @@
                 <div class="regexFeedback" id="usernameNotAvailable" data-message="{{ t('auth.username_taken') }}" data-invalid-message="{{ t('auth.username_invalid') }}">{{ t('auth.username_taken') }}</div>
             </div>
 
-            <div class="auth-input-group">
+            <div>
                 <label for="password_input_1" class="auth-label">{{ t('auth.password') }}</label>
                 <div class="auth-input-wrapper">
-                    <input type="password" id="password_input_1" name="password_input_1" class="auth-input" placeholder="{{ t('auth.password') }}" required autocomplete="new-password">
+                    <input type="password" id="password_input_1" name="password_input_1" class="field" placeholder="{{ t('auth.password') }}" required autocomplete="new-password">
                     <span class="regex" id="firstPWCheck"></span>
                     <span class="regex" id="firstPWX"></span>
                 </div>
                 <div class="regexFeedback" id="passwordMin8">{{ t('auth.password_min_length') }}</div>
             </div>
 
-            <div class="auth-input-group">
+            <div>
                 <label for="password_input_2" class="auth-label">{{ t('auth.password_repeat') }}</label>
                 <div class="auth-input-wrapper">
-                    <input type="password" id="password_input_2" name="password_input_2" class="auth-input" placeholder="{{ t('auth.password_repeat') }}" required autocomplete="new-password">
+                    <input type="password" id="password_input_2" name="password_input_2" class="field" placeholder="{{ t('auth.password_repeat') }}" required autocomplete="new-password">
                     <span class="regex" id="secondPWCheck"></span>
                     <span class="regex" id="secondPWX"></span>
                 </div>
@@ -126,26 +60,22 @@
             </div>
 
             <div class="terms-container">
-                <input type="checkbox" id="terms_checkbox" name="terms_checkbox" required>
+                <input type="checkbox" class="check" id="terms_checkbox" name="terms_checkbox" required>
                 <label for="terms_checkbox">{{ t('auth.terms_prefix') }} <a href="{{ url_for('dpa', lang=current_lang) }}" download>{{ t('auth.terms_dpa') }}</a> {{ t('auth.terms_and') }} <a href="{{ url_for('agb', lang=current_lang) }}" download>{{ t('auth.terms_agb') }}</a> {{ t('auth.terms_suffix') }}</label>
             </div>
 
-            <div class="auth-button-group">
-                <a class="sec_button_style" href="{{ url_for('login') }}">{{ t('common.cancel') }}</a>
-                <button class="prim_button_style" name="register_btn" type="submit">{{ t('auth.register') }}</button>
+            <p class="auth-switch">
+                <span>{{ t('auth.already_registered') }}</span>
+                <a href="{{ url_for('login') }}">{{ t('auth.login') }}</a>
+            </p>
+
+            <div class="auth-actions">
+                <a class="btn" href="{{ url_for('login') }}">{{ t('common.cancel') }}</a>
+                <button class="btn btn-primary" name="register_btn" type="submit">{{ t('auth.register') }}</button>
             </div>
         </form>
-
-        <div class="auth-footer-text">
-            <span>{{ t('auth.already_registered') }}</span>
-            <a href="{{ url_for('login') }}" class="auth-link">{{ t('auth.login') }}</a>
-        </div>
     </div>
 
-    <div class="legal auth-legal">
-        <a href="{{ url_for('impressum') }}">{{ t('menu.impressum') }}</a>
-        <a href="{{ url_for('dpa', lang=current_lang) }}" download>{{ t('menu.dpa') }}</a>
-        <a href="{{ url_for('agb', lang=current_lang) }}" download>{{ t('menu.agb') }}</a>
-    </div>
+    {% include "snippets/auth_legal.html" %}
 </div>
 {% endblock content %}
