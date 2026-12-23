@@ -3,7 +3,9 @@
 {% block head_tags %}
 <script type="text/javascript" src="{{ url_for('static', filename='script/date_selector.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='script/card_background.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='script/tasks.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='script/profile_switcher.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tasks.css') }}">
 {% endblock head_tags %}
 
 {% block title %}
@@ -66,30 +68,45 @@
     </div>
   </div>
 
-  <div class="edit-section">
-    <div class="day-selection" id="day-selection">
-      <input type="date" id="date-picker" value="{{ selected_date or '' }}" class="styled-date-picker">
-    </div>
-    <div class="edit-time-box">
-        <form method="POST" style="display: inline;" data-home-action="sub_30">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-        <input type="hidden" name="selected_date" value="{{ selected_date }}">
-        <input type="hidden" name="action" value="sub_30">
-        <button type="submit" class="edit-btn">-</button>
-      </form>
-      <span class="edit-time-value" id="edit-time-display" onclick="openTimeInput()">{{ edit_time }}</span>
-      <div id="time-picker-container" class="time-picker-container" style="display: none;">
-        <input type="time" id="time-picker" value="{{ edit_time_24h or '' }}" class="styled-time-picker">
+  <div class="tasks">
+    <div class="day-row">
+      <div class="day-selection" id="day-selection">
+        <input type="date" id="date-picker" value="{{ selected_date or '' }}" class="styled-date-picker" aria-label="{{ t('task.date') }}">
+        <svg class="day-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </div>
-      <form method="POST" style="display: inline;" data-home-action="add_30">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-        <input type="hidden" name="selected_date" value="{{ selected_date }}">
-        <input type="hidden" name="action" value="add_30">
-        <button type="submit" class="edit-btn">+</button>
-      </form>
+      <span class="day-total" id="day-total"></span>
     </div>
+
+    <div class="task-blocks" id="task-blocks" role="group" aria-label="{{ t('task.day_blocks') }}"></div>
+
+    <p class="task-empty" id="task-empty" hidden></p>
+
+    <div class="task-card" id="task-card" hidden>
+      <div class="task-title-row">
+        <input type="text" id="task-title" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="{{ t('task.title_label') }}">
+        <button type="button" class="task-delete" id="task-delete" aria-label="{{ t('task.delete') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+        </button>
+      </div>
+      <div class="task-times">
+        <label class="task-time"><span>{{ t('task.start') }}</span><span class="task-time-value"><input type="time" id="task-start"></span></label>
+        <label class="task-time"><span>{{ t('task.end') }}</span><span class="task-time-value"><input type="time" id="task-end"></span></label>
+      </div>
+      <div class="task-duration-row">
+        <button type="button" class="task-step" id="task-less" aria-label="{{ t('task.less') }}">&minus;</button>
+        <button type="button" class="task-duration" id="task-duration"></button>
+        <input type="time" class="task-duration" id="task-duration-input" aria-label="{{ t('task.duration') }}" hidden>
+        <button type="button" class="task-step" id="task-more" aria-label="{{ t('task.more') }}">+</button>
+      </div>
+    </div>
+
+    <p class="task-elsewhere" id="task-elsewhere" hidden></p>
+    <div class="task-actions" id="task-actions"></div>
   </div>
 </div>
+
+<script type="application/json" id="home-state">{{ home_state|tojson }}</script>
+<script type="application/json" id="task-texts">{{ dict(translations_with_prefix('task.'), **{'common.cancel': t('common.cancel')})|tojson }}</script>
 
 <div id="action-error-banner" class="action-error-banner" role="alert" aria-live="assertive" style="display: none;"></div>
 
@@ -119,6 +136,29 @@
       </div>
     </form>
   </div>
+</div>
+
+<div id="taskDeleteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="task-delete-title" style="display: none;">
+  <div class="modal-content task-dialog">
+    <h3 id="task-delete-title">{{ t('task.delete_question') }}</h3>
+    <p>{{ t('task.delete_text') }}</p>
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" data-close-task-dialog>{{ t('common.cancel') }}</button>
+      <button type="button" class="btn-danger" id="task-delete-confirm">{{ t('common.delete') }}</button>
+    </div>
+  </div>
+</div>
+
+<div id="taskStaleModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="task-stale-title" style="display: none;">
+  <form class="modal-content task-dialog" id="task-stale-form">
+    <h3 id="task-stale-title">{{ t('task.stale_title') }}</h3>
+    <p id="task-stale-text"></p>
+    <input type="time" id="task-stale-end" required aria-label="{{ t('task.end') }}">
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" data-close-task-dialog>{{ t('task.later') }}</button>
+      <button type="submit" class="btn-save">{{ t('common.save') }}</button>
+    </div>
+  </form>
 </div>
 
 <!-- Overview Modal -->

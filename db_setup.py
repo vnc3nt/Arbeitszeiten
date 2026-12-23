@@ -8,6 +8,17 @@ def ensure_profile_image_column():
     db.session.commit()
 
 
+def ensure_hours_precision():
+    """Erweitert data.data einmalig von zwei auf fünf Nachkommastellen (verlustfrei)."""
+    scale = db.session.execute(text("""
+        SELECT numeric_scale FROM information_schema.columns
+        WHERE table_schema = 'arbeitszeiten' AND table_name = 'data' AND column_name = 'data'
+    """)).scalar()
+    if scale is not None and scale < 5:
+        db.session.execute(text("ALTER TABLE arbeitszeiten.data ALTER COLUMN data TYPE NUMERIC(8, 5)"))
+    db.session.commit()
+
+
 def ensure_profiles():
     db.session.execute(text("""
         CREATE TABLE IF NOT EXISTS arbeitszeiten.profiles (

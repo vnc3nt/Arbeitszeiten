@@ -179,8 +179,6 @@ body {
     
 }
 
-
-
 input {
     padding: 10px;
     width: 60%;
@@ -365,8 +363,6 @@ button, input[type=submit], input[type=reset] {
     top: 1rem;
     left: 1rem;
 }
-
-
 
 .view {
     position: absolute;
@@ -623,8 +619,6 @@ i {
   justify-content: flex-end;
   background-color: rgb(199, 0, 0);
 }
-
-
 
 .profile {
   position: absolute;
@@ -1927,73 +1921,6 @@ h2 {
   font-weight: 600;
 }
 
-/* Time input styles */
-.edit-time-value {
-  cursor: pointer;
-  user-select: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  background-color: var(--button-color);
-  color: var(--text-color);
-  font-weight: bold;
-  font-family: inherit;
-  transition: background-color 0.2s ease;
-}
-
-.edit-time-value:hover {
-  background-color: var(--selected-color);
-}
-
-.styled-time-picker {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--selected-color);
-  border-radius: 10px;
-  background-color: var(--background-color);
-  color: var(--text-color);
-  font-size: inherit;
-}
-
-.time-picker-container {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0.25rem;
-}
-
-.edit-btn {
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--selected-color);
-  border-radius: 10px;
-  background-color: var(--button-color);
-  color: var(--text-color);
-  font-size: inherit;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  user-select: none;
-  min-width: 2.5rem;
-  text-align: center;
-}
-
-.edit-btn:hover {
-  background-color: rgba(255, 255, 255, 0.15);
-}
-
-.edit-btn:active {
-  transform: scale(95%);
-}
-
-.edit-btn-confirm {
-  color: #4caf50;
-  font-weight: bold;
-}
-
-.edit-btn-cancel {
-  color: #f44336;
-  font-weight: bold;
-}
-
 /* Overview Modal Styles */
 .overview-modal {
   background-color: var(--button-color);
@@ -2221,43 +2148,19 @@ input[type="date"]:focus,
 }
 
 /* Konsistentes Aussehen der Startseiten-Elemente im Lightmode */
-html.light-mode .day-selection,
-html.light-mode .edit-time-value,
-html.light-mode .styled-time-picker {
+html.light-mode .day-selection {
     background-color: #ffffff !important;
     color: var(--text-color) !important;
     border: 1px solid rgba(120, 120, 120, 0.35) !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
-html.light-mode .edit-btn {
-    background-color: #e4e4e7 !important;
-    color: var(--text-color) !important;
-    border: 1px solid rgba(120, 120, 120, 0.3) !important;
-}
-
-html.light-mode .edit-btn:hover {
-    background-color: #d4d4d8 !important;
-}
-
 @media (prefers-color-scheme: light) {
-    html:not(.dark-mode) .day-selection,
-    html:not(.dark-mode) .edit-time-value,
-    html:not(.dark-mode) .styled-time-picker {
+    html:not(.dark-mode) .day-selection {
         background-color: #ffffff !important;
         color: var(--text-color) !important;
         border: 1px solid rgba(120, 120, 120, 0.35) !important;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-    }
-
-    html:not(.dark-mode) .edit-btn {
-        background-color: #e4e4e7 !important;
-        color: var(--text-color) !important;
-        border: 1px solid rgba(120, 120, 120, 0.3) !important;
-    }
-
-    html:not(.dark-mode) .edit-btn:hover {
-        background-color: #d4d4d8 !important;
     }
 }
 

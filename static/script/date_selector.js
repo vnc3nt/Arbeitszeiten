@@ -5,7 +5,6 @@ let activeActionRequests = 0;
 let actionErrorTimer = null;
 let latestHomeMutationId = 0;
 const numberAnimationTokens = new WeakMap();
-const timeAnimationTokens = new WeakMap();
 
 function formatDecimalComma(value) {
     const number = Number(value);
@@ -20,10 +19,6 @@ function formatDecimalComma(value) {
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
     return `${sign}${hours}:${String(minutes).padStart(2, '0')}`;
-}
-
-function formatDecimalCommaLimited(value, maxDecimals = 2) {
-    return formatDecimalComma(value);
 }
 
 function formatGermanDate(dateValue) {
@@ -50,51 +45,6 @@ function parseLocaleNumber(value) {
     const normalized = cleanStr.replace(',', '.');
     const number = Number.parseFloat(normalized);
     return Number.isNaN(number) ? 0 : number;
-}
-
-function formatTimeDisplay(decimalHours) {
-    if (decimalHours === 0) {
-        return '0:00';
-    }
-
-    const sign = decimalHours < -1e-9 ? '-' : '';
-    const absVal = Math.abs(decimalHours);
-    const totalMinutes = Math.round(absVal * 60);
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    return `${sign}${hours}:${String(minutes).padStart(2, '0')}`;
-}
-
-function formatTimeInputValue(decimalHours) {
-    if (decimalHours === 0) {
-        return '00:00';
-    }
-
-    const absVal = Math.abs(decimalHours);
-    const totalMinutes = Math.round(absVal * 60);
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-}
-
-function parseClockToDecimal(clockValue) {
-    if (!clockValue || !clockValue.includes(':')) {
-        return 0;
-    }
-
-    const clean = clockValue.trim();
-    const isNegative = clean.startsWith('-');
-    const unsignedStr = isNegative ? clean.slice(1) : clean;
-    const [hoursText, minutesText] = unsignedStr.split(':');
-    const hours = Number.parseInt(hoursText, 10);
-    const minutes = Number.parseInt(minutesText, 10);
-
-    if (Number.isNaN(hours) || Number.isNaN(minutes)) {
-        return 0;
-    }
-
-    const decimal = hours + (minutes / 60);
-    return isNegative ? -decimal : decimal;
 }
 
 // Easing function for smooth animation
@@ -136,45 +86,6 @@ function animateNumberChange(element, startValue, endValue, duration = 400) {
             if (numberAnimationTokens.get(element) === animationToken) {
                 const finalSign = endValue > 0 && element.closest('#total-hours-card') ? '+' : '';
                 element.textContent = `${finalSign}${formatDecimalComma(endValue)}`;
-            }
-        }
-    }
-
-    requestAnimationFrame(update);
-}
-
-// Animate time display (format: H:MM)
-function animateTimeDisplay(element, startDecimal, endDecimal, duration = 400) {
-    if (!element || startDecimal === endDecimal) {
-        return;
-    }
-
-    const animationToken = (timeAnimationTokens.get(element) || 0) + 1;
-    timeAnimationTokens.set(element, animationToken);
-
-    const difference = endDecimal - startDecimal;
-    const startTime = performance.now();
-
-    function update(currentTime) {
-        if (timeAnimationTokens.get(element) !== animationToken) {
-            return;
-        }
-
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const easeProgress = easeOutCubic(progress);
-        const currentValue = startDecimal + difference * easeProgress;
-
-        // Format and display the current value
-        element.textContent = formatTimeDisplay(currentValue);
-
-        // Continue animation if not finished
-        if (progress < 1) {
-            requestAnimationFrame(update);
-        } else {
-            // Ensure final value is exact
-            if (timeAnimationTokens.get(element) === animationToken) {
-                element.textContent = formatTimeDisplay(endDecimal);
             }
         }
     }
@@ -239,95 +150,6 @@ function showActionError(message) {
     }, 4200);
 }
 
-function captureHomeSnapshot() {
-    const totalCard = document.getElementById('total-hours-card');
-    const monthCard = document.getElementById('month-card');
-    const editTimeDisplay = document.getElementById('edit-time-display');
-    const timePicker = document.getElementById('time-picker');
-    const maxHoursInput = document.getElementById('maxHoursInput');
-
-    return {
-        totalHoursText: totalCard?.querySelector('.card-value')?.textContent ?? '',
-        totalHoursData: totalCard?.getAttribute('data-hours') ?? '0',
-        monthHoursText: monthCard?.querySelector('.card-value')?.textContent ?? '',
-        monthHoursData: monthCard?.getAttribute('data-current-hours') ?? '0',
-        monthMaxHoursData: monthCard?.getAttribute('data-max-hours') ?? '0',
-        editTimeText: editTimeDisplay?.textContent ?? '',
-        timePickerValue: timePicker?.value ?? '',
-        maxHoursPlaceholder: maxHoursInput?.placeholder ?? ''
-    };
-}
-
-function restoreHomeSnapshot(snapshot) {
-    if (!snapshot) {
-        return;
-    }
-
-    const totalCard = document.getElementById('total-hours-card');
-    const monthCard = document.getElementById('month-card');
-    const editTimeDisplay = document.getElementById('edit-time-display');
-    const timePicker = document.getElementById('time-picker');
-    const maxHoursInput = document.getElementById('maxHoursInput');
-
-    if (totalCard) {
-        totalCard.setAttribute('data-hours', snapshot.totalHoursData);
-        const totalValue = totalCard.querySelector('.card-value');
-        if (totalValue) {
-            totalValue.textContent = snapshot.totalHoursText;
-        }
-    }
-
-    if (monthCard) {
-        monthCard.setAttribute('data-current-hours', snapshot.monthHoursData);
-        monthCard.setAttribute('data-max-hours', snapshot.monthMaxHoursData);
-        const monthValue = monthCard.querySelector('.card-value');
-        if (monthValue) {
-            monthValue.textContent = snapshot.monthHoursText;
-        }
-    }
-
-    if (editTimeDisplay) {
-        editTimeDisplay.textContent = snapshot.editTimeText;
-    }
-
-    if (timePicker) {
-        timePicker.value = snapshot.timePickerValue;
-    }
-
-    if (maxHoursInput) {
-        maxHoursInput.placeholder = snapshot.maxHoursPlaceholder;
-    }
-
-    if (typeof setDynamicCardBackground === 'function') {
-        setDynamicCardBackground();
-    }
-
-    if (typeof setMonthProgress === 'function') {
-        setMonthProgress();
-    }
-}
-
-function updateNumericCard(cardId, delta, selector) {
-    const card = document.getElementById(cardId);
-    if (!card || !Number.isFinite(delta) || delta === 0) {
-        return;
-    }
-
-    const currentValue = parseLocaleNumber(card.getAttribute('data-hours') || card.getAttribute('data-current-hours'));
-    const newValue = currentValue + delta;
-    const valueElement = selector ? card.querySelector(selector) : card.querySelector('.card-value');
-
-    if (valueElement) {
-        animateNumberChange(valueElement, currentValue, newValue, 400);
-    }
-
-    if (card.id === 'total-hours-card') {
-        card.setAttribute('data-hours', String(newValue));
-    } else {
-        card.setAttribute('data-current-hours', String(newValue));
-    }
-}
-
 function startHomeMutation() {
     overviewCache.clear();
     latestHomeMutationId += 1;
@@ -338,34 +160,17 @@ function isLatestHomeMutation(mutationId) {
     return mutationId === latestHomeMutationId;
 }
 
-function updateEditTimeDisplay(decimalHours) {
-    const editTimeDisplay = document.getElementById('edit-time-display');
-    const timePicker = document.getElementById('time-picker');
-
-    if (editTimeDisplay) {
-        const currentTime = parseClockToDecimal(editTimeDisplay.textContent);
-        animateTimeDisplay(editTimeDisplay, currentTime, decimalHours, 400);
-    }
-
-    if (timePicker) {
-        timePicker.value = formatTimeInputValue(decimalHours);
-    }
-}
-
-function applyOptimisticHomeAction(form) {
-    const action = form.dataset.homeAction;
-
-    if (action === 'add_30' || action === 'sub_30') {
-        const currentTime = parseClockToDecimal(document.getElementById('edit-time-display')?.textContent);
-        const requestedDelta = action === 'add_30' ? 0.5 : -0.5;
-        // Gleiche Grenzen wie auf dem Server: 0 bis 24 Stunden
-        const nextTime = Math.min(Math.max(0, currentTime + requestedDelta), Math.max(currentTime, 24));
-        const appliedDelta = nextTime - currentTime;
-
-        updateNumericCard('month-card', appliedDelta, '.card-value');
-        updateNumericCard('total-hours-card', appliedDelta, '.card-value');
-        updateEditTimeDisplay(nextTime);
-    }
+// Zeigt Monats- und Gesamtstunden an; auch während eine Aufgabe weiterläuft.
+function setHomeCards(monthHours, totalHours) {
+    [['month-card', 'data-current-hours', monthHours], ['total-hours-card', 'data-hours', totalHours]]
+        .forEach(([id, attribute, value]) => {
+            const card = document.getElementById(id);
+            const previous = parseLocaleNumber(card.getAttribute(attribute));
+            card.setAttribute(attribute, String(value));
+            animateNumberChange(card.querySelector('.card-value'), previous, value, 400);
+        });
+    setDynamicCardBackground();
+    setMonthProgress();
 }
 
 async function fetchHomeState({ method = 'GET', dateValue = null, formData = null, includeOverview = false } = {}) {
@@ -394,6 +199,8 @@ async function fetchHomeState({ method = 'GET', dateValue = null, formData = nul
 
         if (formData) {
             requestOptions.body = formData;
+            // Auch abschicken, wenn die Seite gerade verlassen wird
+            requestOptions.keepalive = true;
         }
 
         const response = await fetch(method === 'POST' ? window.location.pathname : url.toString(), requestOptions);
@@ -404,8 +211,10 @@ async function fetchHomeState({ method = 'GET', dateValue = null, formData = nul
         }
 
         if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(errorText || 'Request failed');
+            const body = await response.json().catch(() => null);
+            const error = new Error(`Request failed (${response.status})`);
+            error.userMessage = body?.error;
+            throw error;
         }
 
         return await response.json();
@@ -461,6 +270,19 @@ function renderOverviewData(overviewData) {
             (monthData.entries || []).forEach((entry) => {
                 const entryRow = document.createElement('div');
                 entryRow.className = 'overview-entry';
+                entryRow.setAttribute('role', 'button');
+                entryRow.tabIndex = 0;
+                const openDay = () => {
+                    closeOverviewModal();
+                    selectDate(entry.date);
+                };
+                entryRow.addEventListener('click', openDay);
+                entryRow.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openDay();
+                    }
+                });
 
                 const entryDate = document.createElement('span');
                 entryDate.className = 'entry-date';
@@ -482,8 +304,7 @@ function renderOverviewData(overviewData) {
     });
 }
 
-// NEU: snapshot = null als zweiter Parameter hinzugefügt
-function applyHomeState(state, snapshot = null) {
+function applyHomeState(state) {
     if (!state) {
         return;
     }
@@ -498,7 +319,12 @@ function applyHomeState(state, snapshot = null) {
         localStorage.setItem('selectedDate', state.selected_date);
 
         const currentUrl = new URL(window.location.href);
-        currentUrl.searchParams.set('date', state.selected_date);
+        // Ohne Datum in der Adresse öffnet die App immer den aktuellen Tag
+        if (state.selected_date === state.today) {
+            currentUrl.searchParams.delete('date');
+        } else {
+            currentUrl.searchParams.set('date', state.selected_date);
+        }
         window.history.replaceState({}, '', currentUrl.toString());
     }
 
@@ -508,71 +334,9 @@ function applyHomeState(state, snapshot = null) {
         }
     });
 
-    const totalCard = document.getElementById('total-hours-card');
-    if (totalCard) {
-        // GEÄNDERT: domTotal = aktueller Wert, baseTotal = Wert VOR dem Klick
-        const domTotal = parseLocaleNumber(totalCard.getAttribute('data-hours'));
-        const baseTotal = snapshot ? parseLocaleNumber(snapshot.totalHoursData) : domTotal;
-        
-        const nextTotal = state.total_hours_numeric !== undefined
-            ? Number(state.total_hours_numeric)
-            : baseTotal + (state.total_hours_delta !== undefined ? Number(state.total_hours_delta) : 0);
-            
-        totalCard.setAttribute('data-hours', String(nextTotal));
-        const totalValue = totalCard.querySelector('.card-value');
-        if (totalValue) {
-            if (state.total_hours !== undefined || state.total_hours_delta !== undefined) {
-                // GEÄNDERT: Animation startet vom aktuellen DOM-Wert zum neuen echten Wert
-                animateNumberChange(totalValue, domTotal, nextTotal, 400);
-            }
-        }
-    }
-
     const monthCard = document.getElementById('month-card');
-    if (monthCard) {
-        // GEÄNDERT: domMonth = aktueller Wert, baseMonth = Wert VOR dem Klick
-        const domMonth = parseLocaleNumber(monthCard.getAttribute('data-current-hours'));
-        const baseMonth = snapshot ? parseLocaleNumber(snapshot.monthHoursData) : domMonth;
-        
-        const nextMonth = state.month_hours_numeric !== undefined
-            ? Number(state.month_hours_numeric)
-            : baseMonth + (state.month_hours_delta !== undefined ? Number(state.month_hours_delta) : 0);
-            
-        monthCard.setAttribute('data-current-hours', String(nextMonth));
-
-        if (state.current_max_hours_numeric !== undefined) {
-            monthCard.setAttribute('data-max-hours', String(state.current_max_hours_numeric));
-        }
-
-        const monthTitle = monthCard.querySelector('.card-title');
-        if (monthTitle && state.selected_month_name) {
-            monthTitle.textContent = state.selected_month_name;
-        }
-
-        const monthValue = monthCard.querySelector('.card-value');
-        if (monthValue) {
-            if (state.month_hours !== undefined || state.month_hours_delta !== undefined) {
-                // GEÄNDERT: Animation startet vom aktuellen DOM-Wert zum neuen echten Wert
-                animateNumberChange(monthValue, domMonth, nextMonth, 400);
-            }
-        }
-    }
-
-    const editTimeDisplay = document.getElementById('edit-time-display');
-    if (editTimeDisplay && state.edit_time) {
-        const currentTime = parseClockToDecimal(editTimeDisplay.textContent);
-        const nextTime = parseClockToDecimal(state.edit_time);
-        if (currentTime !== nextTime) {
-            animateTimeDisplay(editTimeDisplay, currentTime, nextTime, 400);
-        } else {
-            editTimeDisplay.textContent = state.edit_time;
-        }
-    }
-
-    const timePicker = document.getElementById('time-picker');
-    if (timePicker && state.edit_time_24h) {
-        timePicker.value = state.edit_time_24h;
-    }
+    monthCard.setAttribute('data-max-hours', String(state.current_max_hours_numeric));
+    monthCard.querySelector('.card-title').textContent = state.selected_month_name;
 
     const maxHoursInput = document.getElementById('maxHoursInput');
     if (maxHoursInput) {
@@ -589,15 +353,8 @@ function applyHomeState(state, snapshot = null) {
         overviewCache.set(state.selected_date || getSelectedDateValue(), state.overview_data);
     }
 
-    if (typeof setDynamicCardBackground === 'function') {
-        setDynamicCardBackground();
-    }
-
-    if (typeof setMonthProgress === 'function') {
-        setMonthProgress();
-    }
-
-    formatDateInput();
+    TaskUI.apply(state);
+    formatDateInput(state.selected_date === state.today);
 }
 
 function selectDate(dateValue) {
@@ -611,10 +368,12 @@ function selectDate(dateValue) {
 
 async function updateSelectedDate(dateValue) {
     localStorage.setItem('selectedDate', dateValue);
+    const pending = TaskUI.flush();
     const mutationId = startHomeMutation();
 
     try {
-        const state = await fetchHomeState({ method: 'GET', dateValue, includeOverview: false });
+        await pending;
+        const state = await fetchHomeState({ dateValue });
         // Bei schnellem Wechsel darf eine ältere Antwort die neuere nicht überschreiben
         if (!isLatestHomeMutation(mutationId)) {
             return;
@@ -632,14 +391,9 @@ async function updateSelectedDate(dateValue) {
     }
 }
 
-function formatDateInput() {
+function formatDateInput(isToday) {
     const datePicker = document.getElementById('date-picker');
     if (!datePicker || !datePicker.value) return;
-    
-    // Zeitzonen-sicherer Vergleich für "Heute" (lokales Datum YYYY-MM-DD)
-    const now = new Date();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const isToday = datePicker.value === todayStr;
     
     if (isToday) {
         datePicker.classList.add('is-today');
@@ -667,28 +421,14 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
     
-    // Use the value provided by the server
-    if (datePicker.value) {
-        selectedDate = datePicker.value;
-    } else {
-        // Fallback to today if no value is set
-        const now = new Date();
-        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        datePicker.value = today;
-        selectedDate = today;
-    }
-    
-    // Format the date input on load
-    formatDateInput();
-    
+    selectedDate = datePicker.value;
+
     // Add event listener for async home actions
     document.querySelectorAll('form[data-home-action]').forEach((form) => {
         form.addEventListener('submit', async function(event) {
             event.preventDefault();
 
             const mutationId = startHomeMutation();
-            const snapshot = captureHomeSnapshot();
-            applyOptimisticHomeAction(form);
 
             try {
                 const state = await fetchHomeState({
@@ -700,7 +440,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     return;
                 }
 
-                applyHomeState(state, snapshot);
+                applyHomeState(state);
 
                 if (form.dataset.homeAction === 'set_max_hours') {
                     closeMaxHoursModal();
@@ -711,7 +451,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     return;
                 }
 
-                restoreHomeSnapshot(snapshot);
                 console.error('Home action failed without reload:', error);
             }
         });
@@ -773,7 +512,8 @@ function openOverviewModal() {
             modal.setAttribute('aria-busy', 'true');
         }
 
-        fetchHomeState({ method: 'GET', dateValue: currentDate, includeOverview: true })
+        TaskUI.flush()
+            .then(() => fetchHomeState({ dateValue: currentDate, includeOverview: true }))
             .then((state) => {
                 if (state.overview_data) {
                     overviewCache.set(currentDate, state.overview_data);
@@ -814,130 +554,6 @@ function handleModalClose(event) {
         closeOverviewModal();
     }
 }
-
-// Time input functions
-let pendingTimeInputValue = null;
-
-function openTimeInput() {
-    const timeDisplay = document.getElementById('edit-time-display');
-    const timePickerContainer = document.getElementById('time-picker-container');
-    const timePicker = document.getElementById('time-picker');
-    
-    if (timeDisplay && timePickerContainer && timePicker) {
-        timeDisplay.style.display = 'none';
-        timePickerContainer.style.display = 'inline-flex';
-        timePicker.focus();
-        if (typeof timePicker.showPicker === 'function') {
-            try { timePicker.showPicker(); } catch (e) {}
-        }
-    }
-}
-
-function closeTimeInput() {
-    const timeDisplay = document.getElementById('edit-time-display');
-    const timePickerContainer = document.getElementById('time-picker-container');
-    
-    if (timeDisplay && timePickerContainer) {
-        timeDisplay.style.display = ''; // Nutzt wieder das originale display: flex aus dem CSS!
-        timePickerContainer.style.display = 'none';
-    }
-}
-
-function confirmTimeInput() {
-    const timePicker = document.getElementById('time-picker');
-    const timeValue = pendingTimeInputValue || timePicker?.value;
-
-    if (timeValue) {
-        pendingTimeInputValue = null;
-        updateTime(timeValue);
-    }
-}
-
-function cancelTimeInput() {
-    pendingTimeInputValue = null;
-    closeTimeInput();
-}
-
-function updateTime(timeValue) {
-    if (!timeValue) return;
-    
-    // Round time to nearest 15 minutes
-    function roundToQuarterHour(timeStr) {
-        const [hours, minutes] = timeStr.split(':').map(Number);
-        const totalMinutes = hours * 60 + minutes;
-        const roundedMinutes = Math.round(totalMinutes / 15) * 15;
-        const roundedHours = Math.floor(roundedMinutes / 60);
-        const remainingMinutes = roundedMinutes % 60;
-        return `${String(roundedHours).padStart(2, '0')}:${String(remainingMinutes).padStart(2, '0')}`;
-    }
-    
-    const roundedTime = roundToQuarterHour(timeValue);
-    const selectedDate = document.getElementById('date-picker').value;
-    const currentDayTime = parseClockToDecimal(document.getElementById('edit-time-display')?.textContent);
-    const nextDayTime = parseClockToDecimal(roundedTime);
-    const timeDelta = nextDayTime - currentDayTime;
-    const snapshot = captureHomeSnapshot();
-    const mutationId = startHomeMutation();
-
-    const formData = new FormData();
-    formData.append('action', 'set_time');
-    formData.append('selected_date', selectedDate);
-    formData.append('time_value', roundedTime);
-
-    updateEditTimeDisplay(nextDayTime);
-    updateNumericCard('month-card', timeDelta, '.card-value');
-    updateNumericCard('total-hours-card', timeDelta, '.card-value');
-
-    fetchHomeState({
-        method: 'POST',
-        formData
-    })
-        .then((state) => {
-            closeTimeInput();
-            if (!isLatestHomeMutation(mutationId)) {
-                return;
-            }
-
-            applyHomeState(state, snapshot);
-        })
-        .catch((error) => {
-            showActionError('Zeit konnte nicht gespeichert werden. Bitte erneut versuchen.');
-            if (!isLatestHomeMutation(mutationId)) {
-                return;
-            }
-
-            restoreHomeSnapshot(snapshot);
-            console.error('Time update failed without reload:', error);
-        });
-}
-
-// Initialize time picker buttons
-document.addEventListener('DOMContentLoaded', function() {
-    const timePicker = document.getElementById('time-picker');
-    if (timePicker) {
-        timePicker.addEventListener('change', function() {
-            if (timePicker.value) {
-                pendingTimeInputValue = timePicker.value;
-            }
-        });
-
-        timePicker.addEventListener('blur', function() {
-            if (pendingTimeInputValue) {
-                confirmTimeInput();
-            }
-        });
-
-        timePicker.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                pendingTimeInputValue = timePicker.value;
-                timePicker.blur();
-            } else if (e.key === 'Escape') {
-                cancelTimeInput();
-            }
-        });
-    }
-});
 
 // Add both click and touch event listeners for modal closing
 window.addEventListener('click', handleModalClose);

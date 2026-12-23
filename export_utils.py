@@ -93,6 +93,35 @@ def _format_date_display(d: date) -> str:
     return d.strftime("%d.%m.%Y")
 
 
+def _format_clock(minutes: Optional[int]) -> str:
+    """Minuten seit Mitternacht als HH:MM; Einträge ohne Uhrzeit bleiben '-'."""
+    if minutes is None:
+        return "-"
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def _entry_columns(entry: Dict[str, Any], is_multi_profile: bool) -> List[str]:
+    """Spalten einer Zeile, passend zu _column_headers."""
+    columns = [
+        _format_date_display(entry['date']),
+        _format_clock(entry.get('start')),
+        "offen" if entry.get('open') else _format_clock(entry.get('end')),
+        _format_duration_display(entry['hours']),
+        entry.get('title') or "",
+    ]
+    if is_multi_profile:
+        columns.append(entry.get('profile_name', ''))
+    return columns
+
+
+def _column_headers(is_multi_profile: bool) -> List[str]:
+    headers = ["Datum", "Start", "Ende", "Dauer", "Aufgabe"]
+    return headers + ["Profil"] if is_multi_profile else headers
+
+
+DURATION_COLUMN = 3
+
+
 class NumberedCanvas(canvas.Canvas):
     """Two-pass canvas to dynamically compute and print total page count."""
 
@@ -181,17 +210,14 @@ def generate_excel_export(
     ws["A2"].font = Font(name=font_family, size=10, italic=True, color="6B7280")
 
     # Column configuration
-    col_count = 3 if is_multi_profile else 2
+    headers = _column_headers(is_multi_profile)
+    col_count = len(headers)
     ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=col_count)
     ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=col_count)
 
     # 2. Table Column Headers
     header_row = 4
     ws.row_dimensions[header_row].height = 24
-
-    headers = ["Datum", "Dauer"]
-    if is_multi_profile:
-        headers.append("Profil")
 
     for col_idx, h_text in enumerate(headers, start=1):
         cell = ws.cell(row=header_row, column=col_idx, value=h_text)
@@ -242,25 +268,20 @@ def generate_excel_export(
             ws.row_dimensions[current_row].height = 20
             row_fill = PatternFill(start_color=c_zebra, end_color=c_zebra, fill_type="solid") if (r_idx % 2 == 1) else PatternFill(fill_type=None)
 
-            c_date = ws.cell(row=current_row, column=1, value=_format_date_display(entry['date']))
-            c_date.font = Font(name=font_family, size=10)
-            c_date.alignment = Alignment(horizontal="center", vertical="center")
-            c_date.border = border_cell
-            if row_fill.fill_type: c_date.fill = row_fill
-
-            c_hours = ws.cell(row=current_row, column=2, value=_format_duration_display(entry['hours']))
-            c_hours.font = Font(name=font_family, size=10, bold=True)
-            c_hours.alignment = Alignment(horizontal="center", vertical="center")
-            c_hours.border = border_cell
-            if row_fill.fill_type: c_hours.fill = row_fill
-
-            if is_multi_profile:
-                raw_prof = entry.get('profile_name', '')
-                c_prof = ws.cell(row=current_row, column=3, value=sanitize_excel_cell(raw_prof))
-                c_prof.font = Font(name=font_family, size=10)
-                c_prof.alignment = Alignment(horizontal="center", vertical="center")
-                c_prof.border = border_cell
-                if row_fill.fill_type: c_prof.fill = row_fill
+            for col_idx, value in enumerate(_entry_columns(entry, is_multi_profile)):
+                cell = ws.cell(row=current_row, column=col_idx + 1)
+                cell.value = sanitize_excel_cell(value) if col_idx > DURATION_COLUMN else value
+                cell.font = Font(name=font_family, size=10, bold=col_idx == DURATION_COLUMN)
+                cell.alignment = Alignment(
+                    horizontal="left" if col_idx > DURATION_COLUMN else "center",
+                    vertical="center",
+                    wrap_text=col_idx > DURATION_COLUMN,
+                )
+                cell.border = border_cell
+                if row_fill.fill_type:
+                    cell.fill = row_fill
+            # Lange Titel umbrechen, statt sie abzuschneiden (Spalte fasst rund 48 Zeichen)
+            ws.row_dimensions[current_row].height = 20 + 14 * (len(entry.get('title') or "") // 48)
 
             current_row += 1
 
@@ -272,20 +293,17 @@ def generate_excel_export(
     lbl_cell.alignment = Alignment(horizontal="center", vertical="center")
     lbl_cell.border = border_top_thick
 
-    total_cell = ws.cell(row=current_row, column=2, value=_format_duration_display(total_all_hours))
+    for col_idx in range(2, col_count + 1):
+        ws.cell(row=current_row, column=col_idx).border = border_top_thick
+    ws.merge_cells(start_row=current_row, start_column=1, end_row=current_row, end_column=DURATION_COLUMN)
+    total_cell = ws.cell(row=current_row, column=DURATION_COLUMN + 1, value=_format_duration_display(total_all_hours))
     total_cell.font = Font(name=font_family, size=12, bold=True, color=c_primary)
     total_cell.alignment = Alignment(horizontal="center", vertical="center")
     total_cell.border = border_top_thick
 
-    if is_multi_profile:
-        third_cell = ws.cell(row=current_row, column=3, value="")
-        third_cell.border = border_top_thick
-
     # Auto-adjust column widths
-    ws.column_dimensions['A'].width = 18
-    ws.column_dimensions['B'].width = 16
-    if is_multi_profile:
-        ws.column_dimensions['C'].width = 24
+    for col_idx, width in enumerate([14, 10, 10, 10, 48, 24][:col_count], start=1):
+        ws.column_dimensions[get_column_letter(col_idx)].width = width
 
     output = io.BytesIO()
     wb.save(output)
@@ -385,12 +403,6 @@ def generate_pdf_export(
         alignment=1
     )
 
-    cell_right = ParagraphStyle(
-        'TableCellRight',
-        parent=cell_style,
-        alignment=1
-    )
-
     header_cell_style = ParagraphStyle(
         'HeaderCell',
         parent=styles['Normal'],
@@ -400,7 +412,6 @@ def generate_pdf_export(
         textColor=colors.white
     )
     header_cell_center = ParagraphStyle('HeaderCellCenter', parent=header_cell_style, alignment=1)
-    header_cell_right = ParagraphStyle('HeaderCellRight', parent=header_cell_style, alignment=1)
 
     story = []
 
@@ -420,9 +431,9 @@ def generate_pdf_export(
 
     table_width = A4[0] - 80
     if is_multi_profile:
-        col_widths = [table_width * 0.28, table_width * 0.28, table_width * 0.44]
+        col_widths = [table_width * share for share in (0.15, 0.1, 0.1, 0.1, 0.35, 0.2)]
     else:
-        col_widths = [table_width * 0.50, table_width * 0.50]
+        col_widths = [table_width * share for share in (0.17, 0.12, 0.12, 0.12, 0.47)]
 
     total_hours_all = Decimal('0')
 
@@ -473,32 +484,18 @@ def generate_pdf_export(
             continue
 
         # Table data
-        if is_multi_profile:
-            t_data = [
-                [
-                    Paragraph("Datum", header_cell_center),
-                    Paragraph("Dauer", header_cell_right),
-                    Paragraph("Profil", header_cell_style)
-                ]
-            ]
-            for idx, entry in enumerate(entries):
-                t_data.append([
-                    Paragraph(_format_date_display(entry['date']), cell_center),
-                    Paragraph(f"<b>{_format_duration_display(entry['hours'])}</b>", cell_right),
-                    Paragraph(html.escape(entry.get('profile_name', '')), cell_style)
-                ])
-        else:
-            t_data = [
-                [
-                    Paragraph("Datum", header_cell_center),
-                    Paragraph("Dauer", header_cell_right)
-                ]
-            ]
-            for idx, entry in enumerate(entries):
-                t_data.append([
-                    Paragraph(_format_date_display(entry['date']), cell_center),
-                    Paragraph(f"<b>{_format_duration_display(entry['hours'])}</b>", cell_right)
-                ])
+        t_data = [[
+            Paragraph(text, header_cell_style if idx > DURATION_COLUMN else header_cell_center)
+            for idx, text in enumerate(_column_headers(is_multi_profile))
+        ]]
+        for entry in entries:
+            row = []
+            for idx, value in enumerate(_entry_columns(entry, is_multi_profile)):
+                value = html.escape(value)
+                if idx == DURATION_COLUMN:
+                    value = f"<b>{value}</b>"
+                row.append(Paragraph(value, cell_style if idx > DURATION_COLUMN else cell_center))
+            t_data.append(row)
 
         t = Table(t_data, colWidths=col_widths, repeatRows=1)
         t_style = [

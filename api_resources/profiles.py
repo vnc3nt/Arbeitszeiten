@@ -3,7 +3,7 @@ import re
 from flask import jsonify, session
 from flask_restful import Resource, inputs, reqparse
 from constants import PROFILEID
-from models import db, profiles, category, data, users
+from models import db, profiles, category, data, tasks, users
 from login import get_authenticated_api_user_id
 
 create_parser = reqparse.RequestParser()
@@ -170,6 +170,7 @@ class Profiles(Resource):
         if profile.visible and profiles.query.filter_by(userid=user_id, visible=True).count() <= 1:
             return {"message": "Mindestens ein Profil muss sichtbar bleiben"}, 400
 
+        db.session.query(tasks).filter_by(profileid=profile.id).delete()
         db.session.query(data).filter_by(profileid=profile.id).delete()
         db.session.query(category).filter_by(profileid=profile.id).delete()
         db.session.delete(profile)

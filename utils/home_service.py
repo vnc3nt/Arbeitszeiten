@@ -3,34 +3,11 @@ from sqlalchemy import func
 from models import db, data, profiles
 from translations import get_translation, get_month_name
 from utils.formatting import (
-    format_decimal_hours, format_hours, format_time_24h,
-    format_total_hours_with_sign, get_month_start, get_next_month_start, local_today,
+    format_decimal_hours, format_total_hours_with_sign, get_month_start, get_next_month_start, local_today,
     serialize_overview_data,
 )
 from utils.session_helpers import get_current_language
-
-
-def get_month_total_hours(user_id, target_date):
-    month_start = get_month_start(target_date)
-    next_month_start = get_next_month_start(target_date)
-    return db.session.query(func.sum(data.data)).filter(
-        data.profileid == user_id,
-        data.date >= month_start,
-        data.date < next_month_start
-    ).scalar() or Decimal('0')
-
-
-def get_effective_maxhours_for_month(user_id, target_date):
-    first_of_month = get_month_start(target_date)
-    max_hours = db.session.query(data.maxhours).filter(
-        data.profileid == user_id,
-        data.date <= first_of_month,
-        data.maxhours.isnot(None)
-    ).order_by(data.date.desc()).limit(1).scalar()
-    if max_hours is not None:
-        return max_hours
-    profile = db.session.query(profiles).filter_by(id=user_id).first()
-    return profile.maxhours if profile and profile.maxhours else None
+from utils.task_service import build_task_state
 
 
 def get_previous_effective_maxhours(user_id, target_date):
@@ -42,23 +19,32 @@ def get_previous_effective_maxhours(user_id, target_date):
     ).order_by(data.date.desc()).limit(1).scalar()
 
 
-def build_home_context(user_id, selected_date, include_total_hours=True, include_overview=True):
+def _load_month_hours(profile_id):
+    """Summe aller Monate in einer Abfrage statt einer Abfrage je Monat."""
+    month = func.date_trunc('month', data.date)
+    rows = db.session.query(month, func.sum(data.data)).filter(
+        data.profileid == profile_id, data.data.isnot(None)
+    ).group_by(month)
+    return {start.date().isoformat(): total for start, total in rows}
+
+
+def build_home_context(account_id, user_id, selected_date, include_overview=True):
+    """account_id ist der Benutzer, user_id (historisch so benannt) das Arbeitsprofil."""
     current_lang = get_current_language()
 
-    month_maxhours_cache = {}
-    month_hours_cache = {}
+    month_hours_cache = _load_month_hours(user_id)
+    max_hours_rows = db.session.query(data.date, data.maxhours).filter(
+        data.profileid == user_id, data.maxhours.isnot(None)
+    ).order_by(data.date).all()
+    default_max_hours = db.session.query(profiles.maxhours).filter_by(id=user_id).scalar() or None
 
     def cached_month_maxhours(target_month):
-        month_key = target_month.isoformat()
-        if month_key not in month_maxhours_cache:
-            month_maxhours_cache[month_key] = get_effective_maxhours_for_month(user_id, target_month)
-        return month_maxhours_cache[month_key]
+        month_start = get_month_start(target_month)
+        earlier = [row.maxhours for row in max_hours_rows if row.date <= month_start]
+        return earlier[-1] if earlier else default_max_hours
 
     def cached_month_hours(target_month):
-        month_key = target_month.isoformat()
-        if month_key not in month_hours_cache:
-            month_hours_cache[month_key] = get_month_total_hours(user_id, target_month)
-        return month_hours_cache[month_key]
+        return month_hours_cache.get(get_month_start(target_month).isoformat(), Decimal('0'))
 
     selected_date_str = selected_date.isoformat()
     today_label = get_translation('common.today', current_lang)
@@ -76,9 +62,6 @@ def build_home_context(user_id, selected_date, include_total_hours=True, include
     suggested_max_hours_display = current_max_hours_display or ""
 
     def calculate_total_deficit():
-        if not include_total_hours:
-            return None
-
         earliest_entry = db.session.query(func.min(data.date)).filter(
             data.profileid == user_id,
             (data.data.isnot(None) | data.maxhours.isnot(None))
@@ -170,14 +153,13 @@ def build_home_context(user_id, selected_date, include_total_hours=True, include
         'selected_date_display': selected_date_display,
         'selected_month_name': get_month_name(selected_date.month, current_lang),
         'day_total_hours': day_total_hours,
-        'edit_time': format_hours(day_total_hours),
-        'edit_time_24h': format_time_24h(day_total_hours),
+        'task_state': build_task_state(account_id, user_id, selected_date, day_total_hours),
         'current_max_hours': current_max_hours,
         'current_max_hours_display': current_max_hours_display,
         'current_max_hours_numeric': float(current_max_hours) if current_max_hours is not None else 0,
         'suggested_max_hours_display': suggested_max_hours_display,
-        'total_hours': format_total_hours_with_sign(total_deficit) if total_deficit is not None else None,
-        'total_hours_numeric': float(total_deficit) if total_deficit is not None else None,
+        'total_hours': format_total_hours_with_sign(total_deficit),
+        'total_hours_numeric': float(total_deficit),
         'month_hours': format_decimal_hours(month_hours_decimal),
         'month_hours_numeric': float(month_hours_decimal),
         'overview_data': overview_data,
@@ -189,19 +171,16 @@ def build_home_json_state(home_context):
         'selected_date': home_context['selected_date'],
         'selected_date_display': home_context['selected_date_display'],
         'selected_month_name': home_context['selected_month_name'],
-        'edit_time': home_context['edit_time'],
-        'edit_time_24h': home_context['edit_time_24h'],
         'current_max_hours_display': home_context['current_max_hours_display'],
         'current_max_hours_numeric': home_context['current_max_hours_numeric'],
         'suggested_max_hours_display': home_context['suggested_max_hours_display'],
         'month_hours': home_context['month_hours'],
         'month_hours_numeric': home_context['month_hours_numeric'],
         'day_total_hours': float(home_context['day_total_hours']),
+        'total_hours': home_context['total_hours'],
+        'total_hours_numeric': home_context['total_hours_numeric'],
+        **home_context['task_state'],
     }
-
-    if home_context.get('total_hours') is not None:
-        response['total_hours'] = home_context['total_hours']
-        response['total_hours_numeric'] = home_context['total_hours_numeric']
 
     if home_context.get('overview_data') is not None:
         response['overview_data'] = serialize_overview_data(home_context['overview_data'])

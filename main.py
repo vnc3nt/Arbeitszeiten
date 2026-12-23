@@ -12,7 +12,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import safe_join
 
 from api import app as api_app
-from db_setup import ensure_profile_image_column, ensure_profiles
+from db_setup import ensure_hours_precision, ensure_profile_image_column, ensure_profiles
 from extensions import csrf, limiter
 from models import EXPIRE_TIME, db
 from routes.auth import auth_bp
@@ -23,6 +23,7 @@ from translations import (
     DEFAULT_LANGUAGE,
     SUPPORTED_LANGUAGES,
     get_translation,
+    get_translations_with_prefix,
 )
 from utils.formatting import decimal_comma_filter
 from utils.session_helpers import (
@@ -136,6 +137,9 @@ def inject_translations():
         "current_theme": get_current_theme(),
         "supported_languages": SUPPORTED_LANGUAGES,
         "supported_themes": SUPPORTED_THEMES,
+        "translations_with_prefix": lambda prefix: get_translations_with_prefix(
+            prefix, get_current_language()
+        ),
         "t": lambda key, **kwargs: get_translation(
             key, get_current_language(), **kwargs
         ),
@@ -178,6 +182,7 @@ for alias, endpoint in _endpoint_aliases.items():
 with app.app_context():
     db.create_all()
     ensure_profile_image_column()
+    ensure_hours_precision()
     ensure_profiles()
     db.session.remove()
     db.engine.dispose()
