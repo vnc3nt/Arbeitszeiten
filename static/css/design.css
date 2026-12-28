@@ -84,7 +84,6 @@
   --blur: blur(12px);
   --blur-backdrop: blur(5px);
   --avatar: var(--surface);                   /* hinter dem weißen Standard-Profilbild */
-  --logo-filter: invert(1);
   --disabled-opacity: 0.35;
   --faded-opacity: 0.6;
 
@@ -135,6 +134,7 @@
   /* --- Rundungen: innen vorgegeben, nach außen berechnet ------------------- */
   --radius-round: 50%;
   --radius-pill: 999px;
+  --radius-logo: 22.66%; /* wie die Ecken in img/logo/*.svg */
   --radius-control: calc(var(--h-control) / 2);
   --radius-segment: calc(var(--radius-control) - var(--pad-track) - var(--border-width));
   --radius-row: calc(var(--radius-control) + var(--pad-row) + var(--border-width));
@@ -196,7 +196,6 @@ html.light-mode {
 
   --shadow-overlay: 0 16px 48px rgb(0 0 0 / 0.18);
   --avatar: var(--block-paused);
-  --logo-filter: none;
 }
 
 :root { color-scheme: dark; }

@@ -482,7 +482,13 @@ dialog::backdrop {
   left: var(--header-side);
   z-index: 1001;
   width: 3rem;
-  filter: var(--logo-filter);
+  border-radius: var(--radius-logo);
+  outline: var(--border);
+}
+
+html.light-mode :is(.logo-pic, .auth-logo).is-dark,
+html:not(.light-mode) :is(.logo-pic, .auth-logo).is-light {
+  display: none;
 }
 
 .profile {
@@ -947,8 +953,8 @@ dialog::backdrop {
   width: 4rem;
   height: 4rem;
   margin-bottom: var(--space-3);
-  object-fit: contain;
-  filter: var(--logo-filter);
+  border-radius: var(--radius-logo);
+  outline: var(--border);
 }
 
 .auth-header h1 {

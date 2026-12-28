@@ -7,13 +7,17 @@ from pathlib import Path
 DESIGN_FILE = Path(__file__).resolve().parent.parent / "static" / "css" / "design.css"
 
 
-@lru_cache(maxsize=1)
-def _tokens():
+@lru_cache
+def _tokens(selector):
     css = re.sub(r"/\*.*?\*/", "", DESIGN_FILE.read_text(encoding="utf-8"), flags=re.S)
-    root_block = css[css.index(":root"):css.index("}")]
-    return dict(re.findall(r"--([\w-]+):\s*([^;]+);", root_block))
+    block = css[css.index(selector):]
+    block = block[:block.index("}")]
+    return dict(re.findall(r"--([\w-]+):\s*([^;]+);", block))
 
 
-def design_token(name):
-    """Wert der Variable --<name> aus dem Standard-Design (:root)."""
-    return _tokens()[name].strip()
+def design_token(name, mode="dark"):
+    """Wert der Variable --<name>; hell nur, wo html.light-mode vom Standard (:root) abweicht."""
+    tokens = _tokens(":root")
+    if mode == "light":
+        tokens = {**tokens, **_tokens("html.light-mode")}
+    return tokens[name].strip()

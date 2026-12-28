@@ -3,8 +3,7 @@
 <title>{{ t('settings.title') }}</title>
 {% endblock title %}
 {% block content %}
-<a href="{{ url_for('home') }}"><img class="logo-pic" src="{{url_for('static', filename='img/logo/logo.webp')}}"
-        alt="Arbeitszeiten"></a>
+<a href="{{ url_for('home') }}">{% with logo_class = "logo-pic" %}{% include "snippets/logo.html" %}{% endwith %}</a>
 <div class="profile">
     <details id="profile-menu-btn">
         <summary>

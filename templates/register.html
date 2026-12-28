@@ -9,7 +9,7 @@
 <div class="auth-page">
     <div class="auth-card">
         <div class="auth-header">
-            <img class="auth-logo" src="{{ url_for('static', filename='img/logo/logo.webp') }}" alt="Arbeitszeiten">
+            {% with logo_class = "auth-logo" %}{% include "snippets/logo.html" %}{% endwith %}
             <h1>{{ t('auth.register') }}</h1>
             <p>{{ t('auth.register_subtitle') }}</p>
         </div>
