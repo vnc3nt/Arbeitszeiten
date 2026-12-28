@@ -1,54 +1,33 @@
-// ── Animated profile-menu close helper ───────────────────────────────────────
-// Closes the profile menu with the same CSS animation as the summary click.
-// Called from the outside-click and Escape handlers (registered only once).
-let profileMenuCloseTimer = null;
-
-function closeProfileMenuAnimated() {
-    const details = document.getElementById("profile-menu-btn");
-    if (!details || !details.open) return;
-    const menu = document.getElementById("profile-menu");
-    if (menu) {
-        if (menu.classList.contains("closing")) return;
-        menu.classList.add("closing");
-        const isDesktop = window.innerWidth >= 766;
-        const delay = isDesktop ? 200 : 220;
-        clearTimeout(profileMenuCloseTimer);
-        profileMenuCloseTimer = setTimeout(() => {
-            details.removeAttribute("open");
-            menu.classList.remove("closing");
-            profileMenuCloseTimer = null;
-        }, delay);
-    } else {
-        // Fallback wenn kein Menü-Element gefunden
-        details.removeAttribute("open");
-    }
-}
-
-// Register outside-click and Escape handlers exactly once (at module level).
+// Profilmenü: schließt mit derselben Animation und denselben Gesten wie die Dialoge
 document.addEventListener("DOMContentLoaded", () => {
-    document.addEventListener("pointerdown", (e) => {
-        const details = document.getElementById("profile-menu-btn");
-        if (details && details.open && !e.target.closest("#profile-menu, #profile-menu-btn summary")) {
-            closeProfileMenuAnimated();
-        }
+    const details = document.getElementById("profile-menu-btn");
+    const menu = document.getElementById("profile-menu");
+    if (!details || !menu) return;
+
+    const close = () => {
+        if (details.open) closeOverlay(menu, () => { details.open = false; });
+    };
+    initSwipeToClose(menu, close);
+
+    details.querySelector("summary").addEventListener("click", (event) => {
+        if (!details.open) return;
+        event.preventDefault();
+        close();
     });
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-            closeProfileMenuAnimated();
-        }
+    details.addEventListener("toggle", syncPageScrollLock);
+    document.addEventListener("pointerdown", (event) => {
+        if (!event.target.closest("#profile-menu, #profile-menu-btn summary")) close();
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") close();
     });
 });
-// ─────────────────────────────────────────────────────────────────────────────
 
 window.addEventListener("DOMContentLoaded", (e) => {
     let change_user_name_btn = document.getElementById("changeUsernameBtn");
     let change_username_dialog = document.getElementById("change-user-name-dialog");
     if (!change_user_name_btn || !change_username_dialog) return;
     
-    change_username_dialog.querySelector(".dialog-cancel-btn, input[type=reset]")?.addEventListener("click", (e) => {
-        change_username_dialog.close();
-    });
-
     change_username_dialog.querySelector("form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const isEn = document.documentElement.lang === "en";
@@ -603,10 +582,6 @@ window.addEventListener("DOMContentLoaded", (e) => {
     let delete_acc_dialog = document.getElementById("delete-account-dialog");
     if (!delete_account_btn || !delete_acc_dialog) return;
 
-    delete_acc_dialog.querySelector(".dialog-cancel-btn, input[type=reset]")?.addEventListener("click", (e) => {
-        delete_acc_dialog.close();
-    });
-
     delete_account_btn.addEventListener("click", (e) => {
         delete_acc_dialog.showModal();
         delete_acc_dialog.querySelector("input#password")?.focus();
@@ -618,10 +593,6 @@ window.addEventListener("DOMContentLoaded", (e) => {
     let change_password_btn = document.getElementById("changePasswordBtn");
     let change_password_dialog = document.getElementById("change-password-dialog");
     if (!change_password_btn || !change_password_dialog) return;
-
-    change_password_dialog.querySelector(".dialog-cancel-btn, input[type=reset]")?.addEventListener("click", (e) => {
-        change_password_dialog.close();
-    });
 
     change_password_btn.addEventListener("click", (e) => {
         change_password_dialog.showModal();
@@ -731,16 +702,6 @@ window.addEventListener("DOMContentLoaded", (e) => {
     let dragStart = null;
     const defaultPreviewSrc = document.querySelector(".profile-pic")?.src;
 
-    changeProfilePicDialog.querySelector(".dialog-cancel-btn, input[type=reset]")?.addEventListener("click", () => {
-        changeProfilePicDialog.close();
-        fileInput.value = "";
-        cropper.hidden = true;
-        cropImage.src = "";
-        if (defaultPreviewSrc) {
-            preview.src = defaultPreviewSrc;
-        }
-    });
-
     const drawCrop = () => {
         if (!cropImage.naturalWidth) return;
         const baseScale = Math.max(canvas.width / cropImage.naturalWidth, canvas.height / cropImage.naturalHeight);
@@ -833,139 +794,7 @@ window.addEventListener("DOMContentLoaded", (e) => {
     });
 })
 
-// Touch-Funktionalität für das Profil-Menü
-window.addEventListener("DOMContentLoaded", (e) => {
-    const profileMenu = document.getElementById('profile-menu');
-    const profileButton = document.querySelector('.profile');
-    
-    if (!profileMenu || !profileButton) return;
-    
-    let startY = 0;
-    let currentY = 0;
-    let isDragging = false;
-    
-    // Touch-Events für das Profil-Menü
-    profileMenu.addEventListener('touchstart', function(e) {
-        // Prüfen ob das Menü sichtbar ist
-        const details = profileButton.querySelector('details');
-        if (!details || !details.open) return;
-        
-        // Wenn auf einen Link oder Button geklickt wurde, nicht verhindern
-        const target = e.target;
-        const isInteractive = target.closest('a, button, [role="button"]');
-        if (isInteractive) {
-            isDragging = false;
-            return;
-        }
-        
-        startY = e.touches[0].clientY;
-        currentY = startY;
-        isDragging = true;
-        
-        // Animation während des Drags deaktivieren
-        profileMenu.style.transition = 'none';
-        
-        e.preventDefault();
-    }, { passive: false });
-    
-    profileMenu.addEventListener('touchmove', function(e) {
-        if (!isDragging) return;
-        
-        currentY = e.touches[0].clientY;
-        const deltaY = currentY - startY;
-        
-        // Nur bei signifikanter Bewegung als Drag behandeln (>10px)
-        if (Math.abs(deltaY) > 10) {
-            // Nur nach unten wischen erlauben (positive deltaY)
-            if (deltaY > 0) {
-                const translateY = Math.min(deltaY, window.innerHeight);
-                profileMenu.style.transform = `translateY(${translateY}px)`;
-            }
-            e.preventDefault();
-        }
-    }, { passive: false });
-    
-    profileMenu.addEventListener('touchend', function(e) {
-        if (!isDragging) return;
-        
-        isDragging = false;
-        const deltaY = currentY - startY;
-        const threshold = window.innerHeight * 0.25; // 25% der Bildschirmhöhe
-        
-        // Animation wieder aktivieren
-        profileMenu.style.transition = 'transform 0.2s ease-out';
-        
-        if (deltaY > threshold) {
-            // Menü schließen - nach unten ausblenden
-            profileMenu.style.transform = `translateY(100%)`;
-            
-            // Nach der Animation das Menü verstecken
-            setTimeout(() => {
-                const details = profileButton.querySelector('details');
-                if (details) {
-                    details.removeAttribute('open');
-                }
-                profileMenu.style.transform = '';
-                profileMenu.style.transition = '';
-            }, 200);
-        } else {
-            // Menü zurück zur ursprünglichen Position
-            profileMenu.style.transform = 'translateY(0)';
-            setTimeout(() => {
-                profileMenu.style.transition = '';
-            }, 200);
-        }
-        
-        e.preventDefault();
-    }, { passive: false });
-    
-    // Überschreibung des Klick-Verhaltens für animiertes Schließen
-    const profileDetails = profileButton.querySelector('details');
-    const profileSummary = profileButton.querySelector('summary');
-    
-    if (profileDetails && profileSummary) {
-        // Verhindere das Standard-toggle-Verhalten
-        profileSummary.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            if (profileDetails.open) {
-                // Menü ist offen - Animation zum Schließen
-                profileMenu.classList.add('closing');
-                
-                // Desktop: kürzere Verzögerung, Mobile: längere für Touch-Animation
-                const isDesktop = window.innerWidth >= 766;
-                const delay = isDesktop ? 150 : 300;
-                
-                // Nach der Animation das details-Element schließen
-                setTimeout(() => {
-                    profileDetails.removeAttribute('open');
-                    profileMenu.classList.remove('closing');
-                }, delay);
-            } else {
-                // Menü ist geschlossen - normal öffnen
-                profileDetails.setAttribute('open', '');
-                profileMenu.classList.remove('closing');
-                setTimeout(() => {
-                    profileMenu.style.transform = '';
-                    profileMenu.style.transition = '';
-                }, 50);
-            }
-        });
-        
-        // Fallback für toggle-Event (für andere Schließ-Methoden)
-        profileDetails.addEventListener('toggle', function() {
-            syncPageScrollLock();
-            if (this.open) {
-                // Menü wird geöffnet - sicherstellen dass closing-Klasse entfernt ist
-                profileMenu.classList.remove('closing');
-                setTimeout(() => {
-                    profileMenu.style.transform = '';
-                    profileMenu.style.transition = '';
-                }, 50);
-            }
-        });
-    }
-
+window.addEventListener("DOMContentLoaded", () => {
     // Export Dialog Initialization
     const openExportDialogBtn = document.getElementById("openExportDialogBtn");
     const exportDialog = document.getElementById("export-dialog");

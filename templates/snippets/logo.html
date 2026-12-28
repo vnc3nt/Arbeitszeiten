@@ -1,0 +1,4 @@
+{# Beide Fassungen; style.css blendet die zum Design passende ein. logo_class: "logo-pic" oder "auth-logo" #}
+{% for mode in ("light", "dark") %}
+<img class="{{ logo_class }} is-{{ mode }}" src="{{ url_for('static', filename='img/logo/logo-' ~ mode ~ '.svg') }}" alt="Arbeitszeiten">
+{% endfor %}

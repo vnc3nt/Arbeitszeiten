@@ -7,10 +7,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
         <meta name="color-scheme" content="light dark" />
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <link rel="icon" href="{{ url_for('static', filename='img/appicons/512x512.png')}}">
-        <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/appicons/512x512.png')}}">
-        <link rel="manifest" href="{{ url_for('pwa.manifest') }}" >
-        <meta name="theme-color" content="{{ design_token('page') }}">
+        {# Symbole gibt es hell und dunkel; theme.js tauscht "light"/"dark" in den Adressen passend zum Design #}
+        {% set mode = 'light' if current_theme == 'light' else 'dark' %}
+        <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo/logo-' ~ mode ~ '.svg') }}" data-themed>
+        <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/appicons/' ~ mode ~ '.png') }}" data-themed>
+        <link rel="manifest" href="{{ url_for('pwa.manifest', mode=mode) }}" data-themed>
+        <meta name="theme-color" content="{{ design_token('page', mode) }}">
         {# design.css legt das gesamte Aussehen fest und muss zuerst geladen werden #}
         <link rel="stylesheet" href="{{ url_for('static', filename='css/design.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
@@ -34,7 +36,7 @@
         {% endif %}
         {% endblock title %}
     </head>
-    <body data-ok="{{ t('common.ok') }}" data-cancel="{{ t('common.cancel') }}" data-delete="{{ t('common.delete') }}" class="{% block body_class %}{% endblock %}">
+    <body data-close="{{ t('common.close') }}" data-delete="{{ t('common.delete') }}" class="{% block body_class %}{% endblock %}">
         <div id="content">
             <main id="home-content" class="{% block main_class %}{% endblock %}">
                 {% block content required %}

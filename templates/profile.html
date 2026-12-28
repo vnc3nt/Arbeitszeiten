@@ -3,8 +3,7 @@
 <title>{{ t('settings.title') }}</title>
 {% endblock title %}
 {% block content %}
-<a href="{{ url_for('home') }}"><img class="logo-pic" src="{{url_for('static', filename='img/logo/logo.webp')}}"
-        alt="Arbeitszeiten"></a>
+<a href="{{ url_for('home') }}">{% with logo_class = "logo-pic" %}{% include "snippets/logo.html" %}{% endwith %}</a>
 <div class="profile">
     <details id="profile-menu-btn">
         <summary>
@@ -146,8 +145,6 @@
                     name="new_username" maxlength="30" required autocomplete="username" />
             </div>
             <div class="dialog-actions">
-                <button type="button" class="btn dialog-cancel-btn"
-                    onclick="this.closest('dialog').close()">{{ t('common.cancel') }}</button>
                 <button type="submit" class="btn btn-primary">{{ t('dialog.username.submit') }}</button>
             </div>
         </form>
@@ -172,8 +169,6 @@
                     required />
             </div>
             <div class="dialog-actions">
-                <button type="button" class="btn dialog-cancel-btn"
-                    onclick="this.closest('dialog').close()">{{ t('common.cancel') }}</button>
                 <button type="submit" class="btn btn-primary">{{ t('dialog.password.submit') }}</button>
             </div>
         </form>
@@ -217,8 +212,6 @@
                 <p class="hint">{{ t('dialog.avatar.move_hint') }}</p>
             </div>
             <div class="dialog-actions">
-                <button type="button" class="btn dialog-cancel-btn"
-                    onclick="this.closest('dialog').close()">{{ t('common.cancel') }}</button>
                 <button type="submit" class="btn btn-primary">{{ t('dialog.avatar.submit') }}</button>
             </div>
         </form>
@@ -314,9 +307,6 @@
             </svg>
             <span>{{ t('dialog.profiles.new_title') }}</span>
         </button>
-        <div class="dialog-actions">
-            <button type="button" class="btn" autofocus onclick="this.closest('dialog').close()">{{ t('common.close') }}</button>
-        </div>
     </dialog>
 
     <!-- Dialog: Account löschen -->
@@ -333,8 +323,6 @@
                     placeholder="{{ t('dialog.delete_acc.password') }}" required>
             </div>
             <div class="dialog-actions">
-                <button type="button" class="btn dialog-cancel-btn"
-                    onclick="this.closest('dialog').close()">{{ t('common.cancel') }}</button>
                 <button type="submit" class="btn btn-danger">{{ t('dialog.delete_acc.submit') }}</button>
             </div>
         </form>
@@ -394,8 +382,6 @@
             </div>
 
             <div class="dialog-actions">
-                <button type="button" class="btn dialog-cancel-btn"
-                    onclick="this.closest('dialog').close()">{{ t('common.cancel') }}</button>
                 <button type="submit" class="btn btn-primary" id="exportSubmitBtn">{{ t('dialog.export.submit') }}</button>
             </div>
         </form>

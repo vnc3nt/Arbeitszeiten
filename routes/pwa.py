@@ -5,20 +5,26 @@ from utils.design import design_token
 pwa_bp = Blueprint('pwa', __name__)
 
 
-@pwa_bp.route('/manifest.webmanifest')
-def manifest():
-    icon = {
-        "src": url_for('static', filename='img/appicons/512x512.png'),
+def _icon(name, purpose):
+    return {
+        "src": url_for('static', filename=f'img/appicons/{name}.png'),
         "type": "image/png",
         "sizes": "512x512",
+        "purpose": purpose,
     }
+
+
+@pwa_bp.route('/manifest.webmanifest')
+@pwa_bp.route('/manifest-<any(light, dark):mode>.webmanifest')
+def manifest(mode='dark'):
     response = jsonify(
         name="Arbeitszeiten",
-        icons=[icon, {**icon, "purpose": "maskable"}],
+        icons=[_icon(mode, "any"), _icon(f"{mode}-maskable", "maskable")],
+        id="/home",
         start_url="/home",
         display="standalone",
-        background_color=design_token('page'),
-        theme_color=design_token('page'),
+        background_color=design_token('page', mode),
+        theme_color=design_token('page', mode),
     )
     response.mimetype = 'application/manifest+json'
     return response

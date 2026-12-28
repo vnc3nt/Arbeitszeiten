@@ -17,7 +17,7 @@
 </a>
 
 <div class="impressum-wrapper">
-        <img class="auth-logo" src="{{ url_for('static', filename='img/logo/logo.webp') }}" alt="Arbeitszeiten">
+        {% with logo_class = "auth-logo" %}{% include "snippets/logo.html" %}{% endwith %}
     <div class="impressum-content">
         <h1>{{ t('impressum.title') }}</h1>
         <p><strong>{{ t('impressum.ddg_title') }}</strong></p>
