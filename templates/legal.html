@@ -1,0 +1,25 @@
+{% extends "index.html" %}
+
+{% block title %}
+<title>{{ t(title_key) }}</title>
+{% endblock title %}
+
+
+{% block content %}
+{% include "snippets/lang_switch.html" %}
+
+{% set back_label = t('common.back_home') if is_authenticated else t('common.back_simple') %}
+<a class="btn btn-chip backbutton legal-backbutton" href="{{ back_url }}" aria-label="{{ back_label }}">
+    <svg viewBox="0 0 24 24">
+        <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+    <span>{{ back_label }}</span>
+</a>
+
+<div class="legal-wrapper">
+    {% with logo_class = "auth-logo" %}{% include "snippets/logo.html" %}{% endwith %}
+    <article class="legal-content">
+        {% include document %}
+    </article>
+</div>
+{% endblock content %}

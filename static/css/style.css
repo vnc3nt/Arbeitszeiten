@@ -535,7 +535,7 @@ html:not(.light-mode) :is(.logo-pic, .auth-logo).is-light {
   -webkit-backdrop-filter: var(--blur);
 }
 
-.impressum-backbutton {
+.legal-backbutton {
   top: var(--header-top);
 }
 
@@ -1039,6 +1039,11 @@ html:not(.light-mode) :is(.logo-pic, .auth-logo).is-light {
   font-size: var(--text-sm);
 }
 
+.terms-privacy {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
 .auth-actions {
   display: flex;
   gap: var(--space-3);
@@ -1070,7 +1075,7 @@ html:not(.light-mode) :is(.logo-pic, .auth-logo).is-light {
   font-weight: var(--weight-normal);
 }
 
-.impressum-wrapper {
+.legal-wrapper {
   display: grid;
   justify-items: center;
   width: min(92vw, 47.5rem);
@@ -1078,7 +1083,8 @@ html:not(.light-mode) :is(.logo-pic, .auth-logo).is-light {
   padding: 5rem 0 3rem;
 }
 
-.impressum-content {
+.legal-content {
+  overflow-wrap: anywhere;
   width: 100%;
   padding: var(--pad-card);
   border: var(--border);
@@ -1086,13 +1092,23 @@ html:not(.light-mode) :is(.logo-pic, .auth-logo).is-light {
   background: var(--surface);
 }
 
-.impressum-content h1 {
+.legal-content h1 {
   padding-top: var(--space-2);
   font-size: var(--text-xl);
 }
 
-.impressum-content p {
-  margin-top: var(--space-5);
+.legal-content h2 {
+  margin-top: var(--space-6);
+  font-size: var(--text-lg);
+}
+
+.legal-content :is(p, ul) {
+  margin-top: var(--space-3);
+}
+
+.legal-content ul {
+  padding-left: var(--space-5);
+  list-style: disc;
 }
 
 /* ---------- Handy ---------- */
@@ -1104,7 +1120,7 @@ html:not(.light-mode) :is(.logo-pic, .auth-logo).is-light {
   }
 
   body {
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
   }
 
   .profile-content {
@@ -1121,7 +1137,7 @@ html:not(.light-mode) :is(.logo-pic, .auth-logo).is-light {
     padding: calc(var(--header-top) + 4rem) var(--page-side) 2rem;
   }
 
-  .impressum-wrapper {
+  .legal-wrapper {
     width: calc(100% - 2 * var(--page-side));
     padding-top: calc(var(--header-top) + 3.8rem);
   }

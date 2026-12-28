@@ -61,8 +61,9 @@
 
             <div class="terms-container">
                 <input type="checkbox" class="check" id="terms_checkbox" name="terms_checkbox" required>
-                <label for="terms_checkbox">{{ t('auth.terms_prefix') }} <a href="{{ url_for('dpa', lang=current_lang) }}" download>{{ t('auth.terms_dpa') }}</a> {{ t('auth.terms_and') }} <a href="{{ url_for('agb', lang=current_lang) }}" download>{{ t('auth.terms_agb') }}</a> {{ t('auth.terms_suffix') }}</label>
+                <label for="terms_checkbox">{{ t('auth.terms_prefix') }} <a href="{{ url_for('agb') }}" target="_blank">{{ t('menu.agb') }}</a>{{ t('auth.terms_suffix') }}</label>
             </div>
+            <p class="terms-privacy">{{ t('auth.privacy_prefix') }} <a href="{{ url_for('datenschutz') }}" target="_blank">{{ t('menu.dpa') }}</a>.</p>
 
             <p class="auth-switch">
                 <span>{{ t('auth.already_registered') }}</span>

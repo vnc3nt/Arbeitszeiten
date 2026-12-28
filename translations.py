@@ -46,16 +46,6 @@ TRANSLATIONS = {
         'menu.agb': 'AGB',
 
         # Impressum
-        'impressum.title': 'Impressum',
-        'impressum.ddg_title': 'Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG):',
-        'impressum.contact_title': 'Kontakt:',
-        'impressum.phone_label': 'Telefon:',
-        'impressum.mstv_title': 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:',
-        'impressum.legal_docs_title': 'Datenschutz & AGB:',
-        'impressum.dpa_text': 'Unsere Datenschutzerklärung finden Sie {link}.',
-        'impressum.agb_text': 'Unsere Allgemeinen Geschäftsbedingungen (AGB) finden Sie {link}.',
-        'impressum.here': 'hier',
-        'impressum.country': 'Deutschland',
         
         # Home
         'task.start': 'Start',
@@ -203,14 +193,12 @@ TRANSLATIONS = {
         'auth.password_min_length': 'Passwort muss mindestens 10 Zeichen lang sein',
         'auth.password_mismatch': 'Passwörter müssen identisch sein',
         'auth.error.invalid_credentials': 'Benutzername oder Passwort ist falsch',
-        'auth.error.terms_required': 'Sie müssen der Datenschutzerklärung und den AGB zustimmen.',
+        'auth.error.terms_required': 'Bitte stimme den AGB zu.',
         'auth.error.username_exists': 'Benutzername existiert bereits.',
         'auth.error.password_common': 'Dieses Passwort ist zu einfach. Bitte wähle ein anderes.',
-        'auth.terms_prefix': 'Ich habe die',
-        'auth.terms_dpa': 'Datenschutzerklärung',
-        'auth.terms_and': 'und',
-        'auth.terms_agb': 'AGB',
-        'auth.terms_suffix': 'gelesen und stimme ihnen zu.',
+        'auth.terms_prefix': 'Ich stimme den',
+        'auth.terms_suffix': ' zu.',
+        'auth.privacy_prefix': 'Wie wir deine Daten verarbeiten, steht in der',
     },
     'en': {
         # Common
@@ -236,16 +224,6 @@ TRANSLATIONS = {
         'menu.agb': 'Terms of Service',
 
         # Impressum
-        'impressum.title': 'Legal Notice',
-        'impressum.ddg_title': 'Information pursuant to § 5 Digital Services Act (DDG):',
-        'impressum.contact_title': 'Contact:',
-        'impressum.phone_label': 'Phone:',
-        'impressum.mstv_title': 'Responsible for content pursuant to § 18 (2) MStV:',
-        'impressum.legal_docs_title': 'Privacy Policy & Terms of Service:',
-        'impressum.dpa_text': 'You can find our Privacy Policy {link}.',
-        'impressum.agb_text': 'You can find our Terms of Service (AGB) {link}.',
-        'impressum.here': 'here',
-        'impressum.country': 'Germany',
         
         # Home
         'task.start': 'Start',
@@ -393,14 +371,12 @@ TRANSLATIONS = {
         'auth.password_min_length': 'Password must be at least 10 characters long',
         'auth.password_mismatch': 'Passwords must match',
         'auth.error.invalid_credentials': 'The username or password is incorrect',
-        'auth.error.terms_required': 'You must agree to the Privacy Policy and Terms of Service.',
+        'auth.error.terms_required': 'Please agree to the Terms of Service.',
         'auth.error.username_exists': 'Username already exists.',
         'auth.error.password_common': 'This password is too common. Please choose another one.',
-        'auth.terms_prefix': 'I have read and agree to the',
-        'auth.terms_dpa': 'Privacy Policy',
-        'auth.terms_and': 'and',
-        'auth.terms_agb': 'Terms of Service',
+        'auth.terms_prefix': 'I agree to the',
         'auth.terms_suffix': '.',
+        'auth.privacy_prefix': 'How we process your data is explained in the',
     }
 }
 

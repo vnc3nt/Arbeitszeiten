@@ -170,7 +170,6 @@ _endpoint_aliases = {
     "set_language": "profile.set_language",
     "set_theme": "profile.set_theme",
     "impressum": "legal.impressum",
-    "dpa": "legal.dpa",
     "datenschutz": "legal.datenschutz",
     "agb": "legal.agb",
 }
